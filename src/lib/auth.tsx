@@ -12,6 +12,9 @@ type AuthCtx = {
   aal: Aal
   hasVerifiedFactor: boolean
   mfaRequired: boolean
+  mfaMethod: 'totp' | 'email'
+  emailVerified: boolean
+  markEmailVerified: () => void
   refresh: () => Promise<void>
   signOut: () => Promise<void>
 }
@@ -24,6 +27,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
   const [aal, setAal] = useState<Aal>({ currentLevel: null, nextLevel: null })
   const [hasVerifiedFactor, setHasVerifiedFactor] = useState(false)
+  const [mfaMethod, setMfaMethod] = useState<'totp' | 'email'>('totp')
+  const [emailVerified, setEmailVerified] = useState<boolean>(() => sessionStorage.getItem('mygym.email2fa') === '1')
 
   const loadEverything = useCallback(async () => {
     const { data: sessionData } = await supabase.auth.getSession()
@@ -50,6 +55,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const { data: p } = await supabase.from('profiles').select('*').eq('id', s.user.id).maybeSingle()
     setProfile((p as Profile) ?? null)
+
+    // A magic link that arrives while this tab is waiting for an email second step
+    // completes that step: mailbox control is the factor.
+    try {
+      const pending = sessionStorage.getItem('mygym.pending_email2fa')
+      const viaLink = sessionStorage.getItem('mygym.magiclink')
+      if (pending && pending === s.user.id && viaLink) {
+        sessionStorage.setItem('mygym.email2fa', '1')
+        setEmailVerified(true)
+        sessionStorage.removeItem('mygym.pending_email2fa')
+        sessionStorage.removeItem('mygym.magiclink')
+      }
+    } catch { /* storage unavailable */ }
+
+    const { data: sec } = await supabase.from('user_security').select('mfa_method').eq('user_id', s.user.id).maybeSingle()
+    setMfaMethod((sec?.mfa_method as 'totp' | 'email') ?? 'totp')
     setLoading(false)
   }, [])
 
@@ -62,7 +83,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => sub.subscription.unsubscribe()
   }, [loadEverything])
 
+  const markEmailVerified = useCallback(() => {
+    sessionStorage.setItem('mygym.email2fa', '1')
+    setEmailVerified(true)
+  }, [])
+
   const signOut = useCallback(async () => {
+    sessionStorage.removeItem('mygym.email2fa')
+    setEmailVerified(false)
     await supabase.auth.signOut()
     setSession(null)
     setProfile(null)
@@ -74,11 +102,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading,
     aal,
     hasVerifiedFactor,
-    // No verified factor means the account has not finished mandatory 2FA, whatever the token says.
-    mfaRequired: Boolean(session) && (!hasVerifiedFactor || (aal.currentLevel === 'aal1' && aal.nextLevel === 'aal2')),
+    // Mandatory second step: a verified authenticator, or an email code confirmed in this tab.
+    mfaRequired: Boolean(session) && (mfaMethod === 'email'
+      ? !emailVerified
+      : (!hasVerifiedFactor || (aal.currentLevel === 'aal1' && aal.nextLevel === 'aal2'))),
+    mfaMethod,
+    emailVerified,
+    markEmailVerified,
     refresh: loadEverything,
     signOut,
-  }), [session, profile, loading, aal, hasVerifiedFactor, loadEverything, signOut])
+  }), [session, profile, loading, aal, hasVerifiedFactor, mfaMethod, emailVerified, markEmailVerified, loadEverything, signOut])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

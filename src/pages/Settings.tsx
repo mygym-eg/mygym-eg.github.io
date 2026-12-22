@@ -15,6 +15,7 @@ export default function Settings() {
   const [factors, setFactors] = useState<{ id: string; status: string }[]>([])
   const [mfaBusy, setMfaBusy] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
+  const [method, setMethod] = useState<'totp' | 'email'>('totp')
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [busy, setBusy] = useState(false)
   const [sounds, setSounds] = useState({ enabled: true, choice: 'chime' })
@@ -46,6 +47,8 @@ export default function Settings() {
       const map: Record<string, boolean> = {}
       for (const row of c.data ?? []) map[row.kind] = row.granted
       setConsents({ ai_personalization: Boolean(map.ai_personalization), progress_sharing: Boolean(map.progress_sharing) })
+      const { data: secRow } = await supabase.from('user_security').select('mfa_method').eq('user_id', profile.id).maybeSingle()
+      setMethod((secRow?.mfa_method as 'totp' | 'email') ?? 'totp')
       const { data: f } = await supabase.auth.mfa.listFactors()
       setFactors((f?.totp ?? []).map((x) => ({ id: x.id, status: x.status })))
       setLoading(false)
@@ -87,6 +90,16 @@ export default function Settings() {
     toast('ok', t('settings.data.deleted'))
   }
 
+  const chooseMethod = async (m: 'totp' | 'email') => {
+    if (!profile) return
+    setMethod(m)
+    const { error } = await supabase.from('user_security').upsert({ user_id: profile.id, mfa_method: m }, { onConflict: 'user_id' })
+    if (error) { toast('err', error.message); return }
+    sessionStorage.removeItem('mygym.email2fa')
+    toast('ok', t('common.saved'))
+    if (m === 'email') navigate('/mfa/email')
+  }
+
   const resetMfa = async () => {
     setMfaBusy(true)
     for (const f of factors) {
@@ -125,6 +138,18 @@ export default function Settings() {
           <SectionTitle kicker={<ShieldCheck /> as any} title={t('settings.security')} />
           <div className={`rounded-xl border px-3.5 py-2.5 text-xs ${factors.some((f) => f.status === 'verified') ? 'border-neon/25 bg-neon/10 text-neon' : 'border-amber-400/25 bg-amber-400/10 text-amber-200'}`}>
             {factors.some((f) => f.status === 'verified') ? t('settings.security.enrolled') : t('settings.security.none')}
+          </div>
+          <div className="mt-4 text-[11px] uppercase tracking-[0.18em] text-chrome-faint">{t('settings.security.method')}</div>
+          <p className="mt-1 text-[10px] text-chrome-faint">{t('settings.security.method.hint')}</p>
+          <div className="mt-2 grid gap-2">
+            <button onClick={() => chooseMethod('totp')}
+              className={`rounded-xl border px-3 py-2 text-start text-xs ${method === 'totp' ? 'border-neon/40 bg-neon/10 text-neon' : 'border-white/10 text-chrome-muted'}`}>
+              {t('settings.security.method.totp')}
+            </button>
+            <button onClick={() => chooseMethod('email')}
+              className={`rounded-xl border px-3 py-2 text-start text-xs ${method === 'email' ? 'border-neon/40 bg-neon/10 text-neon' : 'border-white/10 text-chrome-muted'}`}>
+              {t('settings.security.method.email')}
+            </button>
           </div>
           <p className="mt-3 text-[11px] leading-relaxed text-chrome-faint">{t('settings.security.body')}</p>
           {!confirmReset ? (

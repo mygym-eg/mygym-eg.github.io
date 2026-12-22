@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ShieldCheck, Copy, KeyRound } from 'lucide-react'
+import { ShieldCheck, Copy, KeyRound, Mail, Timer } from 'lucide-react'
 import { AuthShell, ErrorNote } from './AuthPages'
 import { Button, Field, Input } from '../components/ui'
 import { useI18n } from '../lib/i18n'
@@ -16,6 +16,27 @@ function randomCode() {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
   const bytes = crypto.getRandomValues(new Uint8Array(10))
   return Array.from(bytes).map((b) => alphabet[b % alphabet.length]).join('')
+}
+
+export function TotpWindow() {
+  const { t } = useI18n()
+  const [left, setLeft] = useState(30 - (Math.floor(Date.now() / 1000) % 30))
+  useEffect(() => {
+    const id = setInterval(() => setLeft(30 - (Math.floor(Date.now() / 1000) % 30)), 1000)
+    return () => clearInterval(id)
+  }, [])
+  const pct = (left / 30) * 100
+  return (
+    <div className="mt-2">
+      <div className="flex items-center justify-between text-[11px] text-chrome-faint">
+        <span className="flex items-center gap-1.5"><Timer className="h-3 w-3 text-neon/70" /> {t('auth.mfa.window')} {left}s</span>
+        <span className="text-chrome-faint/70">30s</span>
+      </div>
+      <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-white/[0.06]">
+        <div className="h-full rounded-full bg-neon/80 transition-[width] duration-1000 ease-linear" style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  )
 }
 
 export function MfaSetupPage() {
@@ -98,9 +119,19 @@ export function MfaSetupPage() {
         <Field label={t('auth.mfa.code')} htmlFor="code">
           <Input id="code" inputMode="numeric" pattern="[0-9]*" maxLength={6} required value={code} onChange={(e) => setCode(e.target.value)} className="text-center tracking-[0.5em]" />
         </Field>
+        <TotpWindow />
         {err && <ErrorNote text={err} />}
         <Button type="submit" loading={busy} className="w-full"><ShieldCheck className="h-4 w-4" /> {t('auth.mfa.verify')}</Button>
       </form>
+      <button onClick={async () => {
+        const { data: u } = await supabase.auth.getUser()
+        if (!u.user) return
+        await supabase.from('user_security').upsert({ user_id: u.user.id, mfa_method: 'email' }, { onConflict: 'user_id' })
+        await refresh()
+        navigate('/mfa/email')
+      }} className="mt-4 flex w-full items-center justify-center gap-1.5 text-xs text-chrome-muted hover:text-neon">
+        <Mail className="h-3.5 w-3.5" /> {t('auth.mfa.email.use')}
+      </button>
     </AuthShell>
   )
 }
@@ -154,6 +185,7 @@ export function MfaChallengePage() {
           <Field label={t('auth.mfa.code')} htmlFor="ccode">
             <Input id="ccode" inputMode="numeric" pattern="[0-9]*" maxLength={6} required value={code} onChange={(e) => setCode(e.target.value)} className="text-center tracking-[0.5em]" />
           </Field>
+          <TotpWindow />
           {err && <ErrorNote text={err} />}
           <Button type="submit" loading={busy} className="w-full"><ShieldCheck className="h-4 w-4" /> {t('auth.mfa.verify')}</Button>
           <button type="button" onClick={() => setMode('recovery')} className="flex w-full items-center justify-center gap-1.5 text-xs text-chrome-muted hover:text-neon">
@@ -173,6 +205,97 @@ export function MfaChallengePage() {
       )}
       <button onClick={async () => { await signOut(); navigate('/login') }} className="mt-5 w-full text-center text-[11px] text-chrome-faint hover:text-chrome">
         {t('nav.signout')}
+      </button>
+    </AuthShell>
+  )
+}
+
+export function EmailOtpPage() {
+  const { t, lang } = useI18n()
+  const { session, refresh, markEmailVerified, signOut } = useAuth()
+  const navigate = useNavigate()
+  const [sent, setSent] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const [code, setCode] = useState('')
+  const [cooldown, setCooldown] = useState(0)
+  const email = session?.user?.email ?? ''
+
+  const send = async () => {
+    if (!email || !session) return
+    setBusy(true); setErr('')
+    sessionStorage.setItem('mygym.pending_email2fa', session.user.id)
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/my-gym/` },
+    })
+    setBusy(false)
+    if (error) { setErr(error.message); return }
+    setSent(true); setCooldown(60)
+  }
+
+  useEffect(() => {
+    if (cooldown <= 0) return
+    const id = setTimeout(() => setCooldown((c) => c - 1), 1000)
+    return () => clearTimeout(id)
+  }, [cooldown])
+
+  const verifyCode = async (e: React.FormEvent) => {
+    e.preventDefault(); setBusy(true); setErr('')
+    const { error } = await supabase.auth.verifyOtp({ email, token: code.trim(), type: 'email' })
+    if (error) { setBusy(false); setErr(t('auth.mfa.error')); return }
+    markEmailVerified()
+    await refresh()
+    setBusy(false)
+    navigate('/app', { replace: true })
+  }
+
+  const copy = lang === 'ar'
+    ? {
+        title: 'كود على بريدك',
+        subtitle: 'سنرسل رابط دخول إلى بريدك. افتحه في هذا المتصفح لإكمال الدخول، أو أدخل الكود إن وصل في الرسالة.',
+        send: 'أرسل رابط الدخول',
+        sent: 'أرسلنا الرابط إلى بريدك. افتحه في هذا المتصفح.',
+        resend: 'إعادة الإرسال',
+        code: 'الكود إن وصل في الرسالة',
+        verify: 'تأكيد',
+      }
+    : {
+        title: 'Email code',
+        subtitle: 'We will email you a sign-in link. Open it in this browser to finish, or enter the code if the email contains one.',
+        send: 'Send the sign-in link',
+        sent: 'Link sent. Open it in this browser.',
+        resend: 'Send again',
+        code: 'Code, if the email contains one',
+        verify: 'Confirm',
+      }
+
+  return (
+    <AuthShell title={copy.title} subtitle={copy.subtitle}>
+      <p className="mb-4 text-center text-xs text-chrome-muted">{email}</p>
+      <form onSubmit={verifyCode} className="space-y-4">
+        <Field label={copy.code} htmlFor="emailcode">
+          <Input id="emailcode" inputMode="numeric" pattern="[0-9]*" maxLength={6} value={code}
+            onChange={(e) => setCode(e.target.value)} className="text-center tracking-[0.5em]" />
+        </Field>
+        {err && <ErrorNote text={err} />}
+        {sent && !err && <div className="rounded-xl border border-neon/25 bg-neon/10 px-3.5 py-2.5 text-xs text-neon">{copy.sent}</div>}
+        <Button type="submit" loading={busy} disabled={!code} className="w-full"><Mail className="h-4 w-4" /> {copy.verify}</Button>
+      </form>
+      <Button onClick={send} loading={busy} disabled={cooldown > 0} variant="ghost" className="mt-3 w-full">
+        {cooldown > 0 ? `${copy.resend} (${cooldown})` : copy.send}
+      </Button>
+      <button onClick={async () => {
+        const { data: u } = await supabase.auth.getUser()
+        if (!u.user) return
+        await supabase.from('user_security').upsert({ user_id: u.user.id, mfa_method: 'totp' }, { onConflict: 'user_id' })
+        await refresh()
+        navigate('/mfa/setup')
+      }} className="mt-4 w-full text-center text-[11px] text-chrome-faint hover:text-chrome">
+        {t('auth.mfa.email.totp')}
+      </button>
+      <button onClick={async () => { await signOut(); navigate('/login') }} className="mt-3 w-full text-center text-[11px] text-chrome-faint hover:text-chrome">
+        {t('nav.signOut') || t('nav.signout')}
       </button>
     </AuthShell>
   )

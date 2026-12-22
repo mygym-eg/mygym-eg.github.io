@@ -6,7 +6,7 @@ import { useAuth } from './lib/auth'
 import { useI18n } from './lib/i18n'
 import Landing from './pages/Landing'
 import { LoginPage, RegisterPage, ForgotPage, ResetPasswordPage } from './pages/AuthPages'
-import { MfaSetupPage, MfaChallengePage } from './pages/Mfa'
+import { MfaSetupPage, MfaChallengePage, EmailOtpPage } from './pages/Mfa'
 import Dashboard from './pages/Dashboard'
 import Profile from './pages/Profile'
 import Settings from './pages/Settings'
@@ -27,11 +27,14 @@ function FullLoader() {
 }
 
 function Protected({ children, adminOnly = false }: { children: ReactNode; adminOnly?: boolean }) {
-  const { session, profile, loading, mfaRequired, hasVerifiedFactor } = useAuth()
+  const { session, profile, loading, mfaRequired, hasVerifiedFactor, mfaMethod } = useAuth()
   const { t } = useI18n()
   if (loading) return <FullLoader />
   if (!session) return <Navigate to="/login" replace />
-  if (mfaRequired) return <Navigate to={hasVerifiedFactor ? '/mfa' : '/mfa/setup'} replace />
+  if (mfaRequired) {
+    const target = mfaMethod === 'email' ? '/mfa/email' : hasVerifiedFactor ? '/mfa' : '/mfa/setup'
+    return <Navigate to={target} replace />
+  }
   if (!profile) return <FullLoader />
   if (profile.status === 'suspended') {
     return (
@@ -48,10 +51,13 @@ function Protected({ children, adminOnly = false }: { children: ReactNode; admin
 }
 
 function PublicOnly({ children }: { children: ReactNode }) {
-  const { session, loading, mfaRequired, hasVerifiedFactor } = useAuth()
+  const { session, loading, mfaRequired, hasVerifiedFactor, mfaMethod } = useAuth()
   if (loading) return <FullLoader />
   if (session && !mfaRequired) return <Navigate to="/app" replace />
-  if (session && mfaRequired) return <Navigate to={hasVerifiedFactor ? '/mfa' : '/mfa/setup'} replace />
+  if (session && mfaRequired) {
+    const target = mfaMethod === 'email' ? '/mfa/email' : hasVerifiedFactor ? '/mfa' : '/mfa/setup'
+    return <Navigate to={target} replace />
+  }
   return <>{children}</>
 }
 
@@ -66,6 +72,7 @@ export default function App() {
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/mfa" element={<MfaChallengePage />} />
         <Route path="/mfa/setup" element={<MfaSetupPage />} />
+        <Route path="/mfa/email" element={<EmailOtpPage />} />
         <Route path="/legal/:kind" element={<Legal />} />
 
         <Route path="/app" element={<Protected><Dashboard /></Protected>} />
