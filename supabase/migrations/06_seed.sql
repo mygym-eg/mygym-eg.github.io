@@ -1,0 +1,78 @@
+-- MY GYM - seeded reference data (clearly marked source = 'seed')
+insert into public.exercises (slug, name_en, name_ar, muscle_group, equipment, difficulty, instructions_en, instructions_ar, tips_en, tips_ar, source)
+values
+ ('bench-press','Barbell Bench Press','بنش برس بالبار','chest','barbell','intermediate','Lie on a flat bench, grip slightly wider than shoulders, lower the bar to mid-chest and press up.','استلقِ على بنش مستوٍ، امسك البار أوسع قليلًا من الكتفين، أنزل البار لمنتصف الصدر ثم ادفع لأعلى.','Keep shoulder blades pinned and feet planted.','ثبّت لوحي الكتف والقدمين على الأرض.','seed'),
+ ('incline-dumbbell-press','Incline Dumbbell Press','بنش مائل بالدمبل','chest','dumbbell','intermediate','Set the bench to 30-45 degrees, press two dumbbells from chest level to arms extended.','اضبط البنش على 30-45 درجة، ادفع الدمبل من مستوى الصدر حتى فرد الذراعين.','Do not let elbows flare past 45 degrees.','لا تدع المرفقين يبتعدان أكثر من 45 درجة.','seed'),
+ ('cable-fly','Cable Fly','كابل فلاي','chest','cable','beginner','Stand between cables, bring handles together in front of the chest with a slight elbow bend.','قف بين الكابلات واجمع المقبضين أمام الصدر مع ثني بسيط في المرفق.','Squeeze at the end of each rep.','اعصر الصدر في نهاية كل تكرار.','seed'),
+ ('push-up','Push Up','تمرين الضغط','chest','bodyweight','beginner','Keep the body in one line, lower until the chest is near the floor, press back up.','حافظ على الجسم في خط مستقيم، انزل حتى يقترب الصدر من الأرض ثم ادفع لأعلى.','Keep the core braced, no sagging hips.','شدّ البطن ولا تدع الحوض يهبط.','seed'),
+ ('lat-pulldown','Lat Pulldown','سحب أمامي','back','machine','beginner','Sit with thighs under the pad, pull the bar to the upper chest, control the return.','اجلس وثبّت الفخذين، اسحب البار إلى أعلى الصدر وتحكم في العودة.','Drive elbows down, not the hands.','اسحب بالمرفقين وليس باليدين.','seed'),
+ ('barbell-row','Barbell Row','تجديف بالبار','back','barbell','intermediate','Hinge at the hips, pull the bar to the lower ribs, keep the back flat.','انحنِ من الحوض، اسحب البار إلى أسفل الأضلاع مع ظهر مستقيم.','Avoid jerking with the lower back.','تجنب استخدام أسفل الظهر للرفع.','seed'),
+ ('seated-cable-row','Seated Cable Row','سحب أرضي جالس','back','cable','beginner','Sit tall, pull the handle to the abdomen, squeeze the shoulder blades.','اجلس مستقيمًا، اسحب المقبض إلى البطن واعصر لوحي الكتف.','Keep the torso still.','لا تحرك الجذع أثناء السحب.','seed'),
+ ('pull-up','Pull Up','عقلة','back','bodyweight','advanced','Hang from the bar and pull until the chin clears it, lower with control.','تعلق بالبار واسحب حتى يتجاوز الذقن البار ثم انزل بتحكم.','Use a band if you cannot complete clean reps.','استخدم مطاط مساعد لو لم تستطع التكرار الكامل.','seed'),
+ ('overhead-press','Overhead Press','ضغط كتف واقف','shoulders','barbell','intermediate','Press the bar from the shoulders to overhead, ribs down, glutes tight.','ادفع البار من الكتف إلى أعلى مع ضبط الأضلاع وشد المؤخرة.','Do not lean back excessively.','لا تمل للخلف بشكل مبالغ.','seed'),
+ ('lateral-raise','Lateral Raise','رفرفة جانبية','shoulders','dumbbell','beginner','Raise the dumbbells to shoulder height with a soft elbow, lower slowly.','ارفع الدمبل إلى مستوى الكتف مع ثني بسيط وانزل ببطء.','Lead with the elbows, not the hands.','قُد الحركة بالمرفقين.','seed'),
+ ('face-pull','Face Pull','فيس بول','shoulders','cable','beginner','Pull the rope toward the face, elbows high, squeezing the rear shoulders.','اسحب الحبل نحو الوجه مع رفع المرفقين وعصر الكتف الخلفي.','Use light weight and control.','استخدم وزنًا خفيفًا وتحكمًا كاملًا.','seed'),
+ ('barbell-curl','Barbell Curl','بايسبس بالبار','arms','barbell','beginner','Curl the bar with elbows fixed at the sides, lower under control.','ارفع البار مع تثبيت المرفقين بجانب الجسم وانزل بتحكم.','No swinging.','بدون تأرجح.','seed'),
+ ('triceps-pushdown','Triceps Pushdown','ترايسبس كابل','arms','cable','beginner','Keep elbows pinned, extend the arms fully, return slowly.','ثبّت المرفقين، افرد الذراعين كاملًا ثم عُد ببطء.','Full lockout each rep.','فرد كامل في كل تكرار.','seed'),
+ ('hammer-curl','Hammer Curl','هامر كيرل','arms','dumbbell','beginner','Curl with a neutral grip, keeping the wrists straight.','ارفع بقبضة محايدة مع الحفاظ على استقامة الرسغ.','Elbows stay still.','المرفقان ثابتان.','seed'),
+ ('back-squat','Back Squat','سكوات خلفي','legs','barbell','intermediate','Bar on the upper back, sit down between the hips, drive up through mid-foot.','البار على أعلى الظهر، انزل بين الحوضين ثم ادفع من منتصف القدم.','Knees track over the toes.','الركبتان في اتجاه أصابع القدم.','seed'),
+ ('romanian-deadlift','Romanian Deadlift','رفعة رومانية','legs','barbell','intermediate','Hinge at the hips with soft knees, lower the bar along the legs, stand tall.','انحنِ من الحوض مع ثني بسيط للركبة، أنزل البار بمحاذاة الساق ثم قف.','Keep the bar close to the body.','أبقِ البار قريبًا من الجسم.','seed'),
+ ('leg-press','Leg Press','دفع الأرجل','legs','machine','beginner','Press the platform away, stop before locking the knees hard.','ادفع المنصة بعيدًا وتوقف قبل قفل الركبة بقوة.','Do not let the lower back round off the pad.','لا تدع أسفل الظهر يرتفع عن المسند.','seed'),
+ ('leg-curl','Leg Curl','مرجحة الأرجل الخلفية','legs','machine','beginner','Curl the pad toward the glutes, lower slowly.','اسحب الوسادة نحو المؤخرة ثم انزل ببطء.','Control the eccentric.','تحكم في العودة.','seed'),
+ ('walking-lunge','Walking Lunge','طعنات مشي','legs','dumbbell','intermediate','Step forward, lower the back knee toward the floor, drive up and step through.','اخطُ للأمام، أنزل الركبة الخلفية نحو الأرض ثم ادفع وامضِ.','Keep the torso upright.','حافظ على استقامة الجذع.','seed'),
+ ('calf-raise','Calf Raise','رفع السمانة','legs','machine','beginner','Rise onto the toes, pause at the top, lower fully.','ارفع على أطراف الأصابع، توقف في الأعلى ثم انزل كاملًا.','Full range of motion.','مدى حركة كامل.','seed'),
+ ('plank','Plank','بلانك','abs','bodyweight','beginner','Hold a straight line from head to heels, bracing the core.','حافظ على خط مستقيم من الرأس إلى الكعبين مع شد البطن.','Breathe steadily.','تنفس بانتظام.','seed'),
+ ('hanging-leg-raise','Hanging Leg Raise','رفع الأرجل معلقًا','abs','bodyweight','advanced','Hang from a bar and raise the legs to hip height without swinging.','تعلق بالبار وارفع الأرجل إلى مستوى الحوض دون تأرجح.','Avoid momentum.','تجنب الاندفاع.','seed'),
+ ('cable-crunch','Cable Crunch','كرنش بالكابل','abs','cable','beginner','Kneel and crunch the torso down against the cable, hips fixed.','اركع واسحب الجذع لأسفل مع تثبيت الحوض.','Exhale at the bottom.','أخرج النفس في الأسفل.','seed'),
+ ('russian-twist','Russian Twist','التويست الروسي','abs','bodyweight','intermediate','Sit with knees bent, lean back slightly and rotate the torso side to side.','اجلس مع ثني الركبتين، مل قليلًا للخلف ولف الجذع يمينًا ويسارًا.','Slow and controlled.','ببطء وتحكم.','seed'),
+ ('treadmill-run','Treadmill Run','جري على المشاية','cardio','machine','beginner','Run at a steady pace, keep the stride relaxed and the posture tall.','اجرِ بإيقاع ثابت مع خطوة مرتاحة ووقفة مستقيمة.','Start easy and build pace.','ابدأ بسهولة ثم ارفع الإيقاع.','seed'),
+ ('cycling','Stationary Bike','دراجة ثابتة','cardio','machine','beginner','Pedal at a steady cadence, seat height at the hip crease.','ادوس بإيقاع ثابت مع ضبط ارتفاع المقعد عند ثنية الحوض.','Keep the resistance moderate.','أبقِ المقاومة متوسطة.','seed'),
+ ('rowing-machine','Rowing Machine','جهاز التجديف','cardio','machine','intermediate','Drive with the legs, then the back, then pull the arms.','ادفع بالأرجل ثم بالظهر ثم اسحب بالذراعين.','Reverse the order on the recovery.','اعكس الترتيب في العودة.','seed'),
+ ('jump-rope','Jump Rope','نط الحبل','cardio','bodyweight','beginner','Skip with small hops, wrists driving the rope, staying light on the feet.','انط بقفزات صغيرة مع دوران الحبل من الرسغ والبقاء خفيفًا.','Land softly.','اهبط بنعومة.','seed'),
+ ('dumbbell-shoulder-press','Dumbbell Shoulder Press','ضغط كتف بالدمبل','shoulders','dumbbell','intermediate','Press the dumbbells overhead from shoulder height, ribs down.','ادفع الدمبل لأعلى من مستوى الكتف مع ضبط الأضلاع.','Do not clang the weights.','لا تصطدم الأوزان.','seed'),
+ ('incline-curl','Incline Dumbbell Curl','بايسبس على بنش مائل','arms','dumbbell','intermediate','Sit on an incline bench with arms hanging, curl without moving the elbows.','اجلس على بنش مائل والذراعان متدليتان، ارفع دون تحريك المرفقين.','Stretch at the bottom.','استطالة في الأسفل.','seed'),
+ ('dead-bug','Dead Bug','ديد باج','abs','bodyweight','beginner','Lying on the back, extend the opposite arm and leg slowly while the lower back stays down.','استلقِ على ظهرك، افرد الذراع والساق المتقابلين ببطء مع بقاء أسفل الظهر ملاصقًا للأرض.','Move slowly and breathe.','تحرك ببطء وتنفس.','seed')
+on conflict (slug) do nothing;
+
+insert into public.foods (name_en, name_ar, serving_size, serving_unit, calories, protein_g, carbs_g, fat_g, sugar_g, fiber_g, source)
+values
+ ('Chicken breast, grilled','صدور دجاج مشوية',100,'g',165,31,0,3.6,0,0,'seed'),
+ ('Beef steak, lean','ستيك بقري خالي الدهن',100,'g',217,26,0,12,0,0,'seed'),
+ ('Salmon, baked','سلمون مشوي',100,'g',208,20,0,13,0,0,'seed'),
+ ('Tuna, canned in water','تونة معلبة بالماء',100,'g',116,26,0,1,0,0,'seed'),
+ ('Whole egg','بيضة كاملة',50,'g',72,6.3,0.4,4.8,0.2,0,'seed'),
+ ('Egg whites','بياض بيض',100,'g',52,11,0.7,0.2,0.7,0,'seed'),
+ ('Greek yogurt, plain','زبادي يوناني سادة',170,'g',100,17,6,0.7,4,0,'seed'),
+ ('Milk, semi-skimmed','لبن نصف دسم',240,'ml',122,8,12,4.8,12,0,'seed'),
+ ('White rice, cooked','أرز أبيض مطبوخ',100,'g',130,2.7,28,0.3,0.1,0.4,'seed'),
+ ('Brown rice, cooked','أرز بني مطبوخ',100,'g',123,2.7,26,1,0.4,1.6,'seed'),
+ ('Oats, dry','شوفان جاف',40,'g',150,5,27,3,1,4,'seed'),
+ ('Whole wheat bread','خبز قمح كامل',30,'g',75,3.5,13,1,1.5,2,'seed'),
+ ('Baladi bread','خبز بلدي',90,'g',240,8,50,1,1,3,'seed'),
+ ('Potato, boiled','بطاطس مسلوقة',100,'g',87,2,20,0.1,0.9,1.8,'seed'),
+ ('Sweet potato, baked','بطاطا مشوية',100,'g',90,2,21,0.2,6,3.3,'seed'),
+ ('Pasta, cooked','مكرونة مطبوخة',100,'g',158,5.8,31,0.9,0.6,1.8,'seed'),
+ ('Lentils, cooked','عدس مطبوخ',100,'g',116,9,20,0.4,1.8,8,'seed'),
+ ('Fava beans (foul)','فول مدمس',100,'g',110,8,19,0.4,1,5,'seed'),
+ ('Banana','موز',120,'g',105,1.3,27,0.4,14,3,'seed'),
+ ('Apple','تفاح',180,'g',95,0.5,25,0.3,19,4,'seed'),
+ ('Orange','برتقال',140,'g',62,1.2,15,0.2,12,3,'seed'),
+ ('Dates, medjool','تمر مجهول',24,'g',66,0.4,18,0,16,1.6,'seed'),
+ ('Almonds','لوز',30,'g',174,6,6,15,1.2,3.5,'seed'),
+ ('Peanut butter','زبدة فول سوداني',32,'g',190,7,6,16,3,2,'seed'),
+ ('Olive oil','زيت زيتون',15,'ml',119,0,0,13.5,0,0,'seed'),
+ ('Cottage cheese','جبن قريش',100,'g',98,11,3.4,4.3,2.7,0,'seed'),
+ ('White cheese (feta)','جبنة بيضاء',30,'g',79,4,1.2,6.4,0.5,0,'seed'),
+ ('Broccoli, steamed','بروكلي مطهو',100,'g',35,2.4,7,0.4,1.4,3.3,'seed'),
+ ('Mixed salad','سلطة خضراء',150,'g',45,1.5,6,1.5,2,2,'seed'),
+ ('Whey protein, 1 scoop','واي بروتين سكوب',30,'g',120,24,3,1.5,1,0,'seed')
+on conflict do nothing;
+
+insert into public.achievements (code, name_en, name_ar, description_en, description_ar, icon, points) values
+ ('first_workout','First Workout','أول تمرين','Complete your first logged workout','أكمل أول تمرين مسجل لك','dumbbell',20),
+ ('streak_4','Four Week Streak','أربعة أسابيع متواصلة','Train every week for four weeks','تمرن كل أسبوع لمدة أربعة أسابيع','flame',50),
+ ('pr_hunter','Record Hunter','صائد الأرقام','Set five personal records','حقق خمسة أرقام شخصية','trophy',40),
+ ('hydration','Hydration Habit','عادة الترطيب','Log water on seven days','سجل الماء سبعة أيام','droplet',25),
+ ('consistency_10','Ten Sessions','عشر جلسات','Complete ten workouts','أكمل عشرة تمارين','calendar-check',60),
+ ('plan_builder','Plan Builder','باني الخطط','Create your first workout plan','أنشئ أول خطة تمرين لك','clipboard-list',20)
+on conflict (code) do nothing;

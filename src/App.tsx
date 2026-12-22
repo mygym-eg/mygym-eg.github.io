@@ -1,0 +1,85 @@
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
+import type { ReactNode } from 'react'
+import { AppShell } from './components/Layout'
+import { LogoMark } from './components/Logo'
+import { useAuth } from './lib/auth'
+import { useI18n } from './lib/i18n'
+import Landing from './pages/Landing'
+import { LoginPage, RegisterPage, ForgotPage, ResetPasswordPage } from './pages/AuthPages'
+import { MfaSetupPage, MfaChallengePage } from './pages/Mfa'
+import Dashboard from './pages/Dashboard'
+import Profile from './pages/Profile'
+import Settings from './pages/Settings'
+import Roadmap from './pages/Roadmap'
+import Legal from './pages/Legal'
+import { AdminOverview, AdminMembers, AdminInvitations, AdminAudit } from './pages/Admin'
+
+function FullLoader() {
+  const { t } = useI18n()
+  return (
+    <div className="grid min-h-screen place-items-center">
+      <div className="flex flex-col items-center gap-4">
+        <div className="anim-float"><LogoMark size={54} /></div>
+        <div className="text-xs text-chrome-muted">{t('common.loading')}</div>
+      </div>
+    </div>
+  )
+}
+
+function Protected({ children, adminOnly = false }: { children: ReactNode; adminOnly?: boolean }) {
+  const { session, profile, loading, mfaRequired, hasVerifiedFactor } = useAuth()
+  const { t } = useI18n()
+  if (loading) return <FullLoader />
+  if (!session) return <Navigate to="/login" replace />
+  if (mfaRequired) return <Navigate to={hasVerifiedFactor ? '/mfa' : '/mfa/setup'} replace />
+  if (!profile) return <FullLoader />
+  if (profile.status === 'suspended') {
+    return (
+      <div className="grid min-h-screen place-items-center px-6">
+        <div className="glass max-w-sm p-8 text-center">
+          <LogoMark size={44} />
+          <p className="mt-4 text-sm text-chrome">{t('auth.suspended')}</p>
+        </div>
+      </div>
+    )
+  }
+  if (adminOnly && profile.role !== 'admin') return <Navigate to="/app" replace />
+  return <AppShell>{children}</AppShell>
+}
+
+function PublicOnly({ children }: { children: ReactNode }) {
+  const { session, loading, mfaRequired, hasVerifiedFactor } = useAuth()
+  if (loading) return <FullLoader />
+  if (session && !mfaRequired) return <Navigate to="/app" replace />
+  if (session && mfaRequired) return <Navigate to={hasVerifiedFactor ? '/mfa' : '/mfa/setup'} replace />
+  return <>{children}</>
+}
+
+export default function App() {
+  return (
+    <HashRouter>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/login" element={<PublicOnly><LoginPage /></PublicOnly>} />
+        <Route path="/register" element={<PublicOnly><RegisterPage /></PublicOnly>} />
+        <Route path="/forgot-password" element={<PublicOnly><ForgotPage /></PublicOnly>} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/mfa" element={<MfaChallengePage />} />
+        <Route path="/mfa/setup" element={<MfaSetupPage />} />
+        <Route path="/legal/:kind" element={<Legal />} />
+
+        <Route path="/app" element={<Protected><Dashboard /></Protected>} />
+        <Route path="/app/profile" element={<Protected><Profile /></Protected>} />
+        <Route path="/app/settings" element={<Protected><Settings /></Protected>} />
+        <Route path="/app/roadmap" element={<Protected><Roadmap /></Protected>} />
+
+        <Route path="/admin" element={<Protected adminOnly><AdminOverview /></Protected>} />
+        <Route path="/admin/members" element={<Protected adminOnly><AdminMembers /></Protected>} />
+        <Route path="/admin/invitations" element={<Protected adminOnly><AdminInvitations /></Protected>} />
+        <Route path="/admin/audit" element={<Protected adminOnly><AdminAudit /></Protected>} />
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </HashRouter>
+  )
+}
