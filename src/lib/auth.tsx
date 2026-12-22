@@ -55,7 +55,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     loadEverything()
-    const { data: sub } = supabase.auth.onAuthStateChange(() => { loadEverything() })
+    const { data: sub } = supabase.auth.onAuthStateChange(() => {
+      // Defer: calling auth methods directly inside this callback can deadlock supabase-js.
+      setTimeout(() => { loadEverything() }, 0)
+    })
     return () => sub.subscription.unsubscribe()
   }, [loadEverything])
 
