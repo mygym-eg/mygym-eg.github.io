@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ShieldCheck, Copy, KeyRound, Mail, Timer } from 'lucide-react'
 import { AuthShell, ErrorNote } from './AuthPages'
@@ -41,8 +41,9 @@ export function TotpWindow() {
 
 export function MfaSetupPage() {
   const { t } = useI18n()
-  const { refresh } = useAuth()
+  const { refresh, mfaMethod } = useAuth()
   const navigate = useNavigate()
+  const started = useRef(false)
   const [factorId, setFactorId] = useState('')
   const [qr, setQr] = useState('')
   const [secret, setSecret] = useState('')
@@ -53,11 +54,18 @@ export function MfaSetupPage() {
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
+    if (started.current) return
+    started.current = true
     let cancelled = false
     ;(async () => {
       const { data: factors } = await supabase.auth.mfa.listFactors()
       const verified = (factors?.totp ?? []).find((f) => f.status === 'verified')
       if (verified) { navigate('/app', { replace: true }); return }
+      if (mfaMethod === 'email') { navigate('/mfa/email', { replace: true }); return }
+      const allFactors = (factors?.totp ?? []) as unknown as { id: string; status: string }[]
+      for (const f of allFactors) {
+        if (f.status !== 'verified') await supabase.auth.mfa.unenroll({ factorId: f.id })
+      }
       const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'MY GYM' })
       if (cancelled) return
       if (error) { setErr(error.message); return }
@@ -66,7 +74,7 @@ export function MfaSetupPage() {
       setSecret(data.totp.secret)
     })()
     return () => { cancelled = true }
-  }, [navigate])
+  }, [navigate, mfaMethod])
 
   const verify = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true); setErr('')
