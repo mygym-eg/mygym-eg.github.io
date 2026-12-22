@@ -92,6 +92,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setMfaMethod(method)
       localStorage.setItem('mygym.mfa_method', method)
     }
+    // With the email method, a session that was itself created by an emailed link or code
+    // (amr "otp") already proves mailbox control, so the second step is satisfied.
+    if (method === 'email' && readAmr(s.access_token) === 'otp') {
+      sessionStorage.setItem('mygym.email2fa', '1')
+      setEmailVerified(true)
+    }
     setLoading(false)
   }, [])
 
