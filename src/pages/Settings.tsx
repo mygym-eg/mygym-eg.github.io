@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Download, Trash2, Bell, Lock, Globe, Volume2, Moon } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { Download, Trash2, Bell, Lock, Globe, Volume2, Moon, ShieldCheck, KeyRound } from 'lucide-react'
 import { Card, Button, Field, SectionTitle, Spinner, useToast } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import { useI18n } from '../lib/i18n'
@@ -9,7 +10,10 @@ export default function Settings() {
   const { t, lang, setLang } = useI18n()
   const { profile } = useAuth()
   const toast = useToast()
+  const navigate = useNavigate()
   const [loading, setLoading] = useState(true)
+  const [factors, setFactors] = useState<{ id: string; status: string }[]>([])
+  const [mfaBusy, setMfaBusy] = useState(false)
   const [busy, setBusy] = useState(false)
   const [sounds, setSounds] = useState({ enabled: true, choice: 'chime' })
   const [notif, setNotif] = useState({
@@ -40,6 +44,8 @@ export default function Settings() {
       const map: Record<string, boolean> = {}
       for (const row of c.data ?? []) map[row.kind] = row.granted
       setConsents({ ai_personalization: Boolean(map.ai_personalization), progress_sharing: Boolean(map.progress_sharing) })
+      const { data: f } = await supabase.auth.mfa.listFactors()
+      setFactors((f?.totp ?? []).map((x) => ({ id: x.id, status: x.status })))
       setLoading(false)
     })()
   }, [profile])
@@ -80,6 +86,19 @@ export default function Settings() {
     toast('ok', t('settings.data.deleted'))
   }
 
+  const resetMfa = async () => {
+    if (!confirm(t('settings.security.confirm'))) return
+    setMfaBusy(true)
+    for (const f of factors) {
+      const { error } = await supabase.auth.mfa.unenroll({ factorId: f.id })
+      if (error) { toast('err', error.message); setMfaBusy(false); return }
+    }
+    const { error: rcErr } = await supabase.rpc('set_recovery_codes', { p_hashes: [] as string[] })
+    if (rcErr) toast('err', rcErr.message)
+    setMfaBusy(false)
+    navigate('/mfa/setup')
+  }
+
   if (loading) return <Spinner label={t('common.loading')} />
 
   const Toggle = ({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) => (
@@ -102,6 +121,17 @@ export default function Settings() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
+        <Card className="card-pad">
+          <SectionTitle kicker={<ShieldCheck /> as any} title={t('settings.security')} />
+          <div className={`rounded-xl border px-3.5 py-2.5 text-xs ${factors.some((f) => f.status === 'verified') ? 'border-neon/25 bg-neon/10 text-neon' : 'border-amber-400/25 bg-amber-400/10 text-amber-200'}`}>
+            {factors.some((f) => f.status === 'verified') ? t('settings.security.enrolled') : t('settings.security.none')}
+          </div>
+          <p className="mt-3 text-[11px] leading-relaxed text-chrome-faint">{t('settings.security.body')}</p>
+          <Button variant="ghost" className="mt-3 w-full !justify-start" onClick={resetMfa} loading={mfaBusy}>
+            <KeyRound className="h-4 w-4" /> {t('settings.security.reset')}
+          </Button>
+        </Card>
+
         <Card className="card-pad">
           <SectionTitle kicker={<Globe /> as any} title={t('settings.language')} />
           <div className="grid grid-cols-2 gap-2">
