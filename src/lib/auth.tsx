@@ -78,8 +78,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     } catch { /* storage unavailable */ }
 
-    const { data: sec } = await supabase.from('user_security').select('mfa_method').eq('user_id', s.user.id).maybeSingle()
-    setMfaMethod((sec?.mfa_method as 'totp' | 'email') ?? 'totp')
+    // Read the chosen method, retrying once: a transient read failure must not silently
+    // flip the account back to authenticator-only routing.
+    let method: 'totp' | 'email' | null = null
+    for (let attempt = 0; attempt < 2 && !method; attempt++) {
+      const { data: sec, error } = await supabase.from('user_security').select('mfa_method').eq('user_id', s.user.id).maybeSingle()
+      if (sec?.mfa_method) method = sec.mfa_method as 'totp' | 'email'
+      else if (error) await new Promise((r) => setTimeout(r, 400))
+      else break
+    }
+    if (!method) method = (localStorage.getItem('mygym.mfa_method') as 'totp' | 'email' | null)
+    if (method) {
+      setMfaMethod(method)
+      localStorage.setItem('mygym.mfa_method', method)
+    }
     setLoading(false)
   }, [])
 

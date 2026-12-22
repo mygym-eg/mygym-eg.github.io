@@ -62,10 +62,15 @@ export function MfaSetupPage() {
       const verified = (factors?.totp ?? []).find((f) => f.status === 'verified')
       if (verified) { navigate('/app', { replace: true }); return }
       const { data: uidData } = await supabase.auth.getUser()
-      const { data: sec } = uidData.user
-        ? await supabase.from('user_security').select('mfa_method').eq('user_id', uidData.user.id).maybeSingle()
-        : { data: null }
-      if ((sec?.mfa_method ?? 'totp') === 'email') { navigate('/mfa/email', { replace: true }); return }
+      let chosen: string | null = localStorage.getItem('mygym.mfa_method')
+      if (uidData.user) {
+        for (let i = 0; i < 2 && !chosen; i++) {
+          const { data: sec } = await supabase.from('user_security').select('mfa_method').eq('user_id', uidData.user.id).maybeSingle()
+          if (sec?.mfa_method) chosen = sec.mfa_method
+          else await new Promise((r) => setTimeout(r, 400))
+        }
+      }
+      if (chosen === 'email') { navigate('/mfa/email', { replace: true }); return }
       const allFactors = (factors?.totp ?? []) as unknown as { id: string; status: string }[]
       for (const f of allFactors) {
         if (f.status !== 'verified') await supabase.auth.mfa.unenroll({ factorId: f.id })

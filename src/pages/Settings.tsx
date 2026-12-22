@@ -95,6 +95,7 @@ export default function Settings() {
     setMethod(m)
     const { error } = await supabase.from('user_security').upsert({ user_id: profile.id, mfa_method: m }, { onConflict: 'user_id' })
     if (error) { toast('err', error.message); return }
+    localStorage.setItem('mygym.mfa_method', m)
     sessionStorage.removeItem('mygym.email2fa')
     toast('ok', t('common.saved'))
     if (m === 'email') navigate('/mfa/email')
