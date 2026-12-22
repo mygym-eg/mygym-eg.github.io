@@ -21,6 +21,14 @@ type AuthCtx = {
 
 const Ctx = createContext<AuthCtx | null>(null)
 
+function readAmr(token: string | undefined): string | null {
+  if (!token) return null
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
+    return payload?.amr?.[0]?.method ?? null
+  } catch { return null }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
@@ -56,11 +64,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data: p } = await supabase.from('profiles').select('*').eq('id', s.user.id).maybeSingle()
     setProfile((p as Profile) ?? null)
 
-    // A magic link that arrives while this tab is waiting for an email second step
-    // completes that step: mailbox control is the factor.
+    // A session authenticated by an emailed link/code (amr method "otp") that arrives
+    // while this tab waits for the email second step completes that step.
     try {
       const pending = sessionStorage.getItem('mygym.pending_email2fa')
-      const viaLink = sessionStorage.getItem('mygym.magiclink')
+      const amr = readAmr(s.access_token)
+      const viaLink = amr === 'otp'
       if (pending && pending === s.user.id && viaLink) {
         sessionStorage.setItem('mygym.email2fa', '1')
         setEmailVerified(true)

@@ -61,7 +61,11 @@ export function MfaSetupPage() {
       const { data: factors } = await supabase.auth.mfa.listFactors()
       const verified = (factors?.totp ?? []).find((f) => f.status === 'verified')
       if (verified) { navigate('/app', { replace: true }); return }
-      if (mfaMethod === 'email') { navigate('/mfa/email', { replace: true }); return }
+      const { data: uidData } = await supabase.auth.getUser()
+      const { data: sec } = uidData.user
+        ? await supabase.from('user_security').select('mfa_method').eq('user_id', uidData.user.id).maybeSingle()
+        : { data: null }
+      if ((sec?.mfa_method ?? 'totp') === 'email') { navigate('/mfa/email', { replace: true }); return }
       const allFactors = (factors?.totp ?? []) as unknown as { id: string; status: string }[]
       for (const f of allFactors) {
         if (f.status !== 'verified') await supabase.auth.mfa.unenroll({ factorId: f.id })
@@ -303,7 +307,7 @@ export function EmailOtpPage() {
         {t('auth.mfa.email.totp')}
       </button>
       <button onClick={async () => { await signOut(); navigate('/login') }} className="mt-3 w-full text-center text-[11px] text-chrome-faint hover:text-chrome">
-        {t('nav.signOut') || t('nav.signout')}
+        {t('nav.signout')}
       </button>
     </AuthShell>
   )

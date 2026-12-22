@@ -61,11 +61,22 @@ function PublicOnly({ children }: { children: ReactNode }) {
   return <>{children}</>
 }
 
+function LandingRoute() {
+  const { session, loading, mfaRequired, hasVerifiedFactor, mfaMethod } = useAuth()
+  if (loading) return <FullLoader />
+  if (session && !mfaRequired) return <Navigate to="/app" replace />
+  if (session && mfaRequired) {
+    const target = mfaMethod === 'email' ? '/mfa/email' : hasVerifiedFactor ? '/mfa' : '/mfa/setup'
+    return <Navigate to={target} replace />
+  }
+  return <Landing />
+}
+
 export default function App() {
   return (
     <HashRouter>
       <Routes>
-        <Route path="/" element={<Landing />} />
+        <Route path="/" element={<LandingRoute />} />
         <Route path="/login" element={<PublicOnly><LoginPage /></PublicOnly>} />
         <Route path="/register" element={<PublicOnly><RegisterPage /></PublicOnly>} />
         <Route path="/forgot-password" element={<PublicOnly><ForgotPage /></PublicOnly>} />
