@@ -74,7 +74,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading,
     aal,
     hasVerifiedFactor,
-    mfaRequired: Boolean(session) && aal.currentLevel === 'aal1' && (aal.nextLevel === 'aal2' || !hasVerifiedFactor),
+    // No verified factor means the account has not finished mandatory 2FA, whatever the token says.
+    mfaRequired: Boolean(session) && (!hasVerifiedFactor || (aal.currentLevel === 'aal1' && aal.nextLevel === 'aal2')),
     refresh: loadEverything,
     signOut,
   }), [session, profile, loading, aal, hasVerifiedFactor, loadEverything, signOut])
