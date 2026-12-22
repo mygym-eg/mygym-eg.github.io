@@ -14,6 +14,8 @@ export default function Settings() {
   const [loading, setLoading] = useState(true)
   const [factors, setFactors] = useState<{ id: string; status: string }[]>([])
   const [mfaBusy, setMfaBusy] = useState(false)
+  const [confirmReset, setConfirmReset] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const [busy, setBusy] = useState(false)
   const [sounds, setSounds] = useState({ enabled: true, choice: 'chime' })
   const [notif, setNotif] = useState({
@@ -80,14 +82,12 @@ export default function Settings() {
   }
 
   const requestDeletion = async () => {
-    if (!confirm(t('settings.data.delete.confirm'))) return
     const { error } = await supabase.rpc('request_account_deletion', { p_reason: 'requested from settings' })
     if (error) { toast('err', error.message); return }
     toast('ok', t('settings.data.deleted'))
   }
 
   const resetMfa = async () => {
-    if (!confirm(t('settings.security.confirm'))) return
     setMfaBusy(true)
     for (const f of factors) {
       const { error } = await supabase.auth.mfa.unenroll({ factorId: f.id })
@@ -127,9 +127,19 @@ export default function Settings() {
             {factors.some((f) => f.status === 'verified') ? t('settings.security.enrolled') : t('settings.security.none')}
           </div>
           <p className="mt-3 text-[11px] leading-relaxed text-chrome-faint">{t('settings.security.body')}</p>
-          <Button variant="ghost" className="mt-3 w-full !justify-start" onClick={resetMfa} loading={mfaBusy}>
-            <KeyRound className="h-4 w-4" /> {t('settings.security.reset')}
-          </Button>
+          {!confirmReset ? (
+            <Button variant="ghost" className="mt-3 w-full !justify-start" onClick={() => setConfirmReset(true)}>
+              <KeyRound className="h-4 w-4" /> {t('settings.security.reset')}
+            </Button>
+          ) : (
+            <div className="mt-3 rounded-xl border border-amber-400/30 bg-amber-400/5 p-3">
+              <p className="text-[11px] leading-relaxed text-amber-200">{t('settings.security.confirm')}</p>
+              <div className="mt-2.5 flex gap-2">
+                <Button variant="danger" className="btn-sm flex-1" onClick={resetMfa} loading={mfaBusy}>{t('common.yes')}</Button>
+                <Button variant="ghost" className="btn-sm flex-1" onClick={() => setConfirmReset(false)}>{t('common.cancel')}</Button>
+              </div>
+            </div>
+          )}
         </Card>
 
         <Card className="card-pad">
@@ -194,7 +204,17 @@ export default function Settings() {
           <div className="mt-5 space-y-2">
             <div className="text-[11px] uppercase tracking-[0.18em] text-chrome-faint">{t('settings.data')}</div>
             <Button variant="ghost" className="w-full !justify-start" onClick={exportData}><Download className="h-4 w-4" /> {t('settings.data.export')}</Button>
-            <Button variant="danger" className="w-full !justify-start" onClick={requestDeletion}><Trash2 className="h-4 w-4" /> {t('settings.data.delete')}</Button>
+            {!confirmDelete ? (
+              <Button variant="danger" className="w-full !justify-start" onClick={() => setConfirmDelete(true)}><Trash2 className="h-4 w-4" /> {t('settings.data.delete')}</Button>
+            ) : (
+              <div className="rounded-xl border border-red-400/30 bg-red-500/5 p-3">
+                <p className="text-[11px] leading-relaxed text-red-200">{t('settings.data.delete.confirm')}</p>
+                <div className="mt-2.5 flex gap-2">
+                  <Button variant="danger" className="btn-sm flex-1" onClick={requestDeletion}>{t('common.yes')}</Button>
+                  <Button variant="ghost" className="btn-sm flex-1" onClick={() => setConfirmDelete(false)}>{t('common.cancel')}</Button>
+                </div>
+              </div>
+            )}
           </div>
         </Card>
       </div>
