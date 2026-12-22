@@ -138,7 +138,7 @@ export default function Settings() {
         <Card className="card-pad">
           <SectionTitle kicker={<ShieldCheck /> as any} title={t('settings.security')} />
           <div className={`rounded-xl border px-3.5 py-2.5 text-xs ${factors.some((f) => f.status === 'verified') ? 'border-neon/25 bg-neon/10 text-neon' : 'border-amber-400/25 bg-amber-400/10 text-amber-200'}`}>
-            {factors.some((f) => f.status === 'verified') ? t('settings.security.enrolled') : t('settings.security.none')}
+            {method === 'email' ? t('settings.security.email_on') : factors.some((f) => f.status === 'verified') ? t('settings.security.enrolled') : t('settings.security.none')}
           </div>
           <div className="mt-4 text-[11px] uppercase tracking-[0.18em] text-chrome-faint">{t('settings.security.method')}</div>
           <p className="mt-1 text-[10px] text-chrome-faint">{t('settings.security.method.hint')}</p>
