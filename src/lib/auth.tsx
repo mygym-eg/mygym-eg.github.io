@@ -97,16 +97,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // rather than granted access.
     if (method === 'email' && readAmr(s.access_token) === 'otp') {
       const pending = sessionStorage.getItem('mygym.pending_email2fa')
-      if (pending === s.user.id) {
-        sessionStorage.setItem('mygym.email2fa', '1')
-        setEmailVerified(true)
-        sessionStorage.removeItem('mygym.pending_email2fa')
-      } else {
+      const arrivedByLink = sessionStorage.getItem('mygym.magiclink') === '1'
+      if (arrivedByLink && pending !== s.user.id) {
+        // A link on its own is a single step: refuse it rather than grant access.
+        sessionStorage.removeItem('mygym.magiclink')
         await supabase.auth.signOut()
         setLoading(false)
         window.location.hash = '#/login?single=1'
         return
       }
+      sessionStorage.setItem('mygym.email2fa', '1')
+      setEmailVerified(true)
+      sessionStorage.removeItem('mygym.pending_email2fa')
+      sessionStorage.removeItem('mygym.magiclink')
     }
     setLoading(false)
   }, [])
