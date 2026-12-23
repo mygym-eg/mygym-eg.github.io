@@ -92,11 +92,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setMfaMethod(method)
       localStorage.setItem('mygym.mfa_method', method)
     }
-    // With the email method, a session that was itself created by an emailed link or code
-    // (amr "otp") already proves mailbox control, so the second step is satisfied.
+    // Email method: an emailed link only completes the second step when this tab already
+    // passed the password step. A link on its own is a single step, so it is refused here
+    // rather than granted access.
     if (method === 'email' && readAmr(s.access_token) === 'otp') {
-      sessionStorage.setItem('mygym.email2fa', '1')
-      setEmailVerified(true)
+      const pending = sessionStorage.getItem('mygym.pending_email2fa')
+      if (pending === s.user.id) {
+        sessionStorage.setItem('mygym.email2fa', '1')
+        setEmailVerified(true)
+        sessionStorage.removeItem('mygym.pending_email2fa')
+      } else {
+        await supabase.auth.signOut()
+        setLoading(false)
+        window.location.hash = '#/login?single=1'
+        return
+      }
     }
     setLoading(false)
   }, [])

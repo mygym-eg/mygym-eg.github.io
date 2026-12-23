@@ -53,6 +53,8 @@ export function ErrorNote({ text }: { text: string }) {
 export function LoginPage() {
   const { t } = useI18n()
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const singleStep = params.get('single') === '1'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
@@ -79,6 +81,7 @@ export function LoginPage() {
 
   return (
     <AuthShell title={t('auth.login.title')} subtitle={t('auth.login.subtitle')}>
+      {singleStep && <div className="mb-4"><ErrorNote text={t('auth.single.banner')} /></div>}
       <form onSubmit={submit} className="space-y-4">
         <Field label={t('auth.email')} htmlFor="email">
           <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
