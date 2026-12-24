@@ -37,7 +37,7 @@ export default function Workouts() {
   useEffect(() => { load() }, [load])
 
   const planName = (p: Plan) => p.name
-  const exName = (e?: Exercise) => (!e ? '' : lang === 'ar' ? e.name_ar : e.name_en)
+  const exName = (e?: Exercise) => (!e ? '' : e.name_en || e.name_ar)
 
   const newPlan = () => setBuilder({ name: '', split: 'push_pull_legs', items: [], forked_from: null })
 

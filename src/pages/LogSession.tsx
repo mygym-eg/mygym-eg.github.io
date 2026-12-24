@@ -39,7 +39,7 @@ export default function LogSession() {
 
     const nameOf = (id: string) => {
       const e = (names ?? []).find((n: any) => n.id === id)
-      return e ? (lang === 'ar' ? e.name_ar : e.name_en) : 'Exercise'
+      return e ? (e.name_en || e.name_ar) : 'Exercise'
     }
 
     if (existing && existing.length > 0) {
@@ -60,7 +60,7 @@ export default function LogSession() {
         for (let n = 1; n <= (it.sets ?? 3); n++) {
           planned.push({
             key: `${it.exercise_id}-${n}`, exerciseId: it.exercise_id,
-            exerciseName: lang === 'ar' ? it.exercises?.name_ar : it.exercises?.name_en,
+            exerciseName: it.exercises?.name_en || it.exercises?.name_ar,
             setNumber: n, reps: '', weight: it.target_weight_kg?.toString() ?? '',
             restSeconds: it.rest_seconds ?? 90, completed: false,
           })
