@@ -118,6 +118,9 @@ export default function Landing() {
             <Link to="/legal/cookies" className="hover:text-chrome">{t('legal.cookies')}</Link>
           </div>
         </div>
+        <div className="mt-4 text-center text-[11px] text-chrome-faint">
+          <a href="https://repdb.co" target="_blank" rel="nofollow noopener" className="hover:text-chrome">{t('ex.credit')}</a>
+        </div>
       </footer>
     </div>
   )

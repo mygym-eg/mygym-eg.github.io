@@ -124,6 +124,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
 
         <main className="mx-auto w-full max-w-[1180px] px-4 pb-28 pt-6 sm:px-6 lg:pb-12">{children}</main>
+
+        <footer className="mx-auto w-full max-w-[1180px] px-4 pb-28 text-center text-[11px] text-chrome-faint sm:px-6 lg:pb-8">
+          <a href="https://repdb.co" target="_blank" rel="nofollow noopener" className="hover:text-chrome">{t('ex.credit')}</a>
+        </footer>
       </div>
 
       {/* mobile bottom nav */}

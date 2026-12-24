@@ -8,7 +8,21 @@ export type Exercise = {
   mistakes_en: string | null; mistakes_ar: string | null
   image_url: string | null; video_url: string | null
   is_shared: boolean; owner_id: string | null; source: string
+  repdb_id?: string | null
+  description_en?: string | null
+  description_ar?: string | null
+  primary_muscles?: string[] | null
+  secondary_muscles?: string[] | null
+  equipment_slug?: string | null
+  body_part?: string | null
+  dataset_category?: string | null
+  met?: number | null
+  image_start?: string | null
+  image_peak?: string | null
+  is_enabled?: boolean
 }
+
+export type ExerciseCategory = { slug: string; name_en: string; name_ar: string; sort: number }
 
 export type PlanItem = {
   id?: string; exercise_id: string; position: number
@@ -35,16 +49,53 @@ export type WorkoutSet = {
   rest_seconds: number | null; completed: boolean
 }
 
-export async function listExercises(opts: { search?: string; muscle?: string; equipment?: string } = {}) {
-  let q = supabase.from('exercises').select('*').order('name_en')
-  if (opts.muscle && opts.muscle !== 'all') q = q.eq('muscle_group', opts.muscle)
-  if (opts.equipment && opts.equipment !== 'all') q = q.eq('equipment', opts.equipment)
+const EXERCISE_LIST_COLUMNS =
+  'id,slug,name_en,name_ar,muscle_group,equipment,equipment_slug,difficulty,image_url,primary_muscles,secondary_muscles,dataset_category,met,is_shared,owner_id,source,is_enabled'
+
+export async function listExercises(opts: { search?: string; category?: string; equipment?: string; difficulty?: string; favorites?: boolean; userId?: string; limit?: number } = {}) {
+  const cols = opts.category && opts.category !== 'all'
+    ? `${EXERCISE_LIST_COLUMNS},exercise_category_links!inner(category_slug)`
+    : EXERCISE_LIST_COLUMNS
+  let q = supabase.from('exercises').select(cols).eq('is_enabled', true).order('name_en').limit(opts.limit ?? 120)
+  if (opts.category && opts.category !== 'all') q = q.eq('exercise_category_links.category_slug', opts.category)
+  if (opts.equipment && opts.equipment !== 'all') q = q.eq('equipment_slug', opts.equipment)
+  if (opts.difficulty && opts.difficulty !== 'all') q = q.eq('difficulty', opts.difficulty)
+  if (opts.favorites && opts.userId) {
+    const { data: favs } = await supabase.from('exercise_favorites').select('exercise_id').eq('user_id', opts.userId)
+    const ids = (favs ?? []).map((f: any) => f.exercise_id)
+    if (!ids.length) return { data: [] as Exercise[], error: null }
+    q = q.in('id', ids)
+  }
   if (opts.search?.trim()) {
-    const s = opts.search.trim()
+    const s = opts.search.trim().replace(/[%,()]/g, ' ')
     q = q.or(`name_en.ilike.%${s}%,name_ar.ilike.%${s}%`)
   }
   const { data, error } = await q
-  return { data: (data as Exercise[]) ?? [], error }
+  return { data: (data as unknown as Exercise[]) ?? [], error }
+}
+
+export async function getExercise(id: string) {
+  const { data, error } = await supabase.from('exercises').select('*').eq('id', id).maybeSingle()
+  return { data: (data as Exercise) ?? null, error }
+}
+
+export async function listCategories() {
+  const { data, error } = await supabase.from('exercise_categories').select('*').order('sort')
+  return { data: (data as ExerciseCategory[]) ?? [], error }
+}
+
+export async function listFavoriteIds(userId: string) {
+  const { data, error } = await supabase.from('exercise_favorites').select('exercise_id').eq('user_id', userId)
+  return { data: ((data ?? []) as any[]).map((r) => r.exercise_id as string), error }
+}
+
+export async function toggleFavorite(userId: string, exerciseId: string, on: boolean) {
+  if (on) {
+    const { error } = await supabase.from('exercise_favorites').insert({ user_id: userId, exercise_id: exerciseId })
+    return { error }
+  }
+  const { error } = await supabase.from('exercise_favorites').delete().eq('user_id', userId).eq('exercise_id', exerciseId)
+  return { error }
 }
 
 export async function saveExercise(input: Partial<Exercise> & { name_en: string; name_ar: string; muscle_group: string }, userId: string) {
