@@ -62,7 +62,7 @@ export function MfaSetupPage() {
       const verified = (factors?.totp ?? []).find((f) => f.status === 'verified')
       if (verified) { navigate('/app', { replace: true }); return }
       const { data: uidData } = await supabase.auth.getUser()
-      let chosen: string | null = localStorage.getItem('mygym.mfa_method')
+      let chosen: string | null = null
       if (uidData.user) {
         for (let i = 0; i < 2 && !chosen; i++) {
           const { data: sec } = await supabase.from('user_security').select('mfa_method').eq('user_id', uidData.user.id).maybeSingle()
@@ -70,6 +70,8 @@ export function MfaSetupPage() {
           else await new Promise((r) => setTimeout(r, 400))
         }
       }
+      if (!chosen) chosen = localStorage.getItem('mygym.mfa_method')
+      if (chosen) localStorage.setItem('mygym.mfa_method', chosen)
       if (chosen === 'email') { navigate('/mfa/email', { replace: true }); return }
       const allFactors = (factors?.totp ?? []) as unknown as { id: string; status: string }[]
       for (const f of allFactors) {
