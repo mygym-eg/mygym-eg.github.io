@@ -113,7 +113,7 @@ export default function Dashboard() {
 
       {loading ? <Spinner label={t('common.loading')} /> : (
         <>
-          <div className="grid gap-4 stagger sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 stagger sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             <Stat label={t('dash.week.sessions')} value={week.sessions} icon={<Flame className="h-4 w-4" />} />
             <Stat label={t('dash.total')} value={totalWorkouts} icon={<Dumbbell className="h-4 w-4" />} />
             <Stat label={t('dash.points')} value={points} icon={<Trophy className="h-4 w-4" />} tone="gold" />
