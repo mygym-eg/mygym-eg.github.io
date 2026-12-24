@@ -165,7 +165,7 @@ export default function Exercises() {
                 <div className="p-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <h3 className="truncate font-display text-sm font-600 text-chrome">{name(e)}</h3>
+                      <h3 dir="ltr" className="truncate font-display text-sm font-600 text-chrome">{name(e)}</h3>
                       
                     </div>
                     {!e.is_shared && <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-chrome-faint" />}
@@ -197,7 +197,7 @@ export default function Exercises() {
             <div className="p-5 sm:p-6">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h2 className="font-display text-lg font-700 text-chrome">{name(open)}</h2>
+                  <h2 dir="ltr" className="font-display text-lg font-700 text-chrome">{name(open)}</h2>
                   
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     <Badge>{catLabel(open.muscle_group)}</Badge>
