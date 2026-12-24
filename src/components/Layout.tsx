@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import {
-  LayoutDashboard, User, Settings, Map, ShieldCheck, Users, Ticket, ScrollText,
+  LayoutDashboard, User, Settings, Map, ShieldCheck, Users, Ticket, ScrollText, Dumbbell, LibraryBig,
   LogOut, ChevronLeft, ChevronRight, Languages, Menu, X,
 } from 'lucide-react'
 import { Logo, LogoMark } from './Logo'
@@ -15,6 +15,8 @@ function useNav() {
   const { profile } = useAuth()
   const member: Item[] = [
     { to: '/app', label: t('nav.dashboard'), icon: <LayoutDashboard className="h-[18px] w-[18px]" />, end: true },
+    { to: '/app/workouts', label: t('nav.workouts'), icon: <Dumbbell className="h-[18px] w-[18px]" /> },
+    { to: '/app/exercises', label: t('nav.exercises'), icon: <LibraryBig className="h-[18px] w-[18px]" /> },
     { to: '/app/profile', label: t('nav.profile'), icon: <User className="h-[18px] w-[18px]" /> },
     { to: '/app/settings', label: t('nav.settings'), icon: <Settings className="h-[18px] w-[18px]" /> },
     { to: '/app/roadmap', label: t('nav.roadmap'), icon: <Map className="h-[18px] w-[18px]" /> },
@@ -127,7 +129,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* mobile bottom nav */}
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] bg-ink-950/85 backdrop-blur-xl lg:hidden">
         <div className="mx-auto grid max-w-md grid-cols-4">
-          {member.map((i) => (
+          {member.slice(0, 4).map((i) => (
             <NavLink key={i.to} to={i.to} end={i.end}
               className={({ isActive }) => `flex flex-col items-center gap-1 py-3 text-[10px] ${isActive ? 'text-neon' : 'text-chrome-faint'}`}>
               {i.icon}

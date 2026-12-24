@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Dumbbell, Flame, Trophy, Droplets, Plus, ArrowRight, Activity, CalendarDays } from 'lucide-react'
 import { Card, Stat, EmptyState, Spinner, SectionTitle, Badge } from '../components/ui'
 import { RestTimer } from '../components/RestTimer'
 import { useAuth } from '../lib/auth'
 import { useI18n } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
+import { listPlans, startSession, type Plan } from '../lib/workouts'
 import { LogoMark } from '../components/Logo'
 
 type Session = { id: string; name: string | null; started_at: string; completed_at: string | null; total_volume_kg: number }
@@ -13,6 +14,9 @@ type Session = { id: string; name: string | null; started_at: string; completed_
 export default function Dashboard() {
   const { t } = useI18n()
   const { profile } = useAuth()
+  const navigate = useNavigate()
+  const [plans, setPlans] = useState<Plan[]>([])
+  const [starting, setStarting] = useState(false)
   const [loading, setLoading] = useState(true)
   const [welcome, setWelcome] = useState(true)
   const [week, setWeek] = useState({ sessions: 0, volume: 0 })
@@ -36,6 +40,8 @@ export default function Dashboard() {
       const weekStart = new Date(); weekStart.setDate(weekStart.getDate() - 7)
       const today = new Date().toISOString().slice(0, 10)
 
+      const planRes = await listPlans()
+      setPlans(planRes.data)
       const [weekRes, totalRes, recentRes, mealsRes, waterRes, pointsRes, weightRes] = await Promise.all([
         supabase.from('workout_sessions').select('id,total_volume_kg')
           .eq('owner_id', profile.id).eq('status', 'completed').gte('started_at', weekStart.toISOString()),
@@ -111,12 +117,32 @@ export default function Dashboard() {
           <div className="grid gap-4 lg:grid-cols-3">
             <div className="space-y-4 lg:col-span-2">
               <Card className="card-pad">
-                <SectionTitle kicker={t('dash.today')} title={t('dash.today.none')} />
-                <EmptyState title={t('dash.today.none')} body={t('dash.today.hint')} icon={<CalendarDays className="h-5 w-5" />} />
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <Link to="/app/roadmap" className="btn-ghost btn-sm">{t('dash.start')} <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" /></Link>
-                  <Link to="/app/roadmap" className="btn-ghost btn-sm">{t('dash.addmeal')}</Link>
-                </div>
+                <SectionTitle kicker={t('dash.today')} title={plans.length ? plans[0].name : t('dash.today.none')} />
+                {plans.length === 0 ? (
+                  <>
+                    <EmptyState title={t('wk.empty.plans')} body={t('wk.empty.plans.body')} icon={<CalendarDays className="h-5 w-5" />} />
+                    <div className="mt-4"><Link to="/app/workouts" className="btn-primary btn-sm">{t('wk.newplan')} <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" /></Link></div>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-xs text-chrome-muted">
+                      {(plans[0].workout_plan_exercises ?? []).length} {t('wk.exercises')} · {(plans[0].workout_plan_exercises ?? []).reduce((a, i) => a + i.sets, 0)} {t('wk.sets')}
+                    </p>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      <button className="btn-primary btn-sm" disabled={starting} onClick={async () => {
+                        if (!profile) return
+                        setStarting(true)
+                        const { session, error } = await startSession(plans[0], profile.id)
+                        setStarting(false)
+                        if (error || !session) return
+                        navigate(`/app/log/${session.id}`)
+                      }}>
+                        {starting ? t('common.loading') : t('dash.today.start')} <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
+                      </button>
+                      <Link to="/app/workouts" className="btn-ghost btn-sm">{t('wk.plans')}</Link>
+                    </div>
+                  </>
+                )}
               </Card>
 
               <Card className="card-pad">

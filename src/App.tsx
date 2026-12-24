@@ -11,6 +11,9 @@ import Dashboard from './pages/Dashboard'
 import Profile from './pages/Profile'
 import Settings from './pages/Settings'
 import Roadmap from './pages/Roadmap'
+import Workouts from './pages/Workouts'
+import Exercises from './pages/Exercises'
+import LogSession from './pages/LogSession'
 import Legal from './pages/Legal'
 import { AdminOverview, AdminMembers, AdminInvitations, AdminAudit } from './pages/Admin'
 
@@ -89,6 +92,9 @@ export default function App() {
         <Route path="/app" element={<Protected><Dashboard /></Protected>} />
         <Route path="/app/profile" element={<Protected><Profile /></Protected>} />
         <Route path="/app/settings" element={<Protected><Settings /></Protected>} />
+        <Route path="/app/workouts" element={<Protected><Workouts /></Protected>} />
+        <Route path="/app/exercises" element={<Protected><Exercises /></Protected>} />
+        <Route path="/app/log/:sessionId" element={<Protected><LogSession /></Protected>} />
         <Route path="/app/roadmap" element={<Protected><Roadmap /></Protected>} />
 
         <Route path="/admin" element={<Protected adminOnly><AdminOverview /></Protected>} />
