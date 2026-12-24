@@ -153,7 +153,7 @@ export default function Workouts() {
                 <div className="mt-4 flex flex-wrap gap-2">
                   <Button className="btn-sm" loading={starting === p.id} onClick={() => begin(p)}><Play className="h-3.5 w-3.5" /> {t('wk.start')}</Button>
                   <Button variant="ghost" className="btn-sm" onClick={() => editCopy(p)}><Copy className="h-3.5 w-3.5" /> {t('wk.plan.duplicate')}</Button>
-                  <Button variant="ghost" className="btn-sm" onClick={() => remove(p.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                  <Button variant="ghost" className="btn-sm" onClick={() => remove(p.id)} aria-label={`${t('wk.plan.delete')}: ${p.name}`} title={`${t('wk.plan.delete')}: ${p.name}`}><Trash2 className="h-3.5 w-3.5" /></Button>
                 </div>
               </Card>
             ))}
@@ -202,7 +202,7 @@ export default function Workouts() {
                 <div key={`${it.exercise_id}-${idx}`} className="rounded-xl border border-white/8 bg-white/[0.02] p-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm text-chrome">{exName(it.exercises)}</span>
-                    <button onClick={() => setBuilder({ ...builder, items: builder.items.filter((_, i) => i !== idx) })} className="text-chrome-faint hover:text-red-300"><Trash2 className="h-3.5 w-3.5" /></button>
+                    <button onClick={() => setBuilder({ ...builder, items: builder.items.filter((_, i) => i !== idx) })} aria-label={t('wk.plan.remove.exercise')} title={t('wk.plan.remove.exercise')} className="text-chrome-faint hover:text-red-300"><Trash2 className="h-3.5 w-3.5" /></button>
                   </div>
                   <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                     <Field label={t('wk.sets')}><Input type="number" min={1} max={20} value={it.sets} onChange={(e) => { const items = [...builder.items]; items[idx] = { ...it, sets: Number(e.target.value) }; setBuilder({ ...builder, items }) }} /></Field>
