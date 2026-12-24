@@ -1,6 +1,6 @@
 /* MY GYM service worker: fresh app shell, offline fallback for visited pages. */
 const CACHE = 'mygym-v2'
-const SHELL = ['/my-gym/', '/my-gym/manifest.webmanifest', '/my-gym/icon-192.png']
+const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()))
@@ -22,7 +22,7 @@ self.addEventListener('fetch', (event) => {
 
   // Navigations and the HTML entry point always go to the network first, so a new
   // deployment is picked up on the next load. Cache is only the offline fallback.
-  if (req.mode === 'navigate' || url.pathname === '/my-gym/' || url.pathname === '/my-gym/index.html') {
+  if (req.mode === 'navigate' || url.pathname === '/' || url.pathname === '/index.html') {
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -30,7 +30,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {})
           return res
         })
-        .catch(() => caches.match(req).then((hit) => hit || caches.match('/my-gym/'))),
+        .catch(() => caches.match(req).then((hit) => hit || caches.match('/'))),
     )
     return
   }

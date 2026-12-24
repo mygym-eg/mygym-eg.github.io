@@ -246,7 +246,7 @@ export function EmailOtpPage() {
     sessionStorage.setItem('mygym.pending_email2fa', session.user.id)
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/my-gym/` },
+      options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/` },
     })
     setBusy(false)
     if (error) { setErr(error.message); return }

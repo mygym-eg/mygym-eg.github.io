@@ -21,6 +21,6 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/my-gym/sw.js', { scope: '/my-gym/' }).catch(() => {})
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {})
   })
 }

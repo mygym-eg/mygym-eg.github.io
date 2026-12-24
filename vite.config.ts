@@ -3,6 +3,6 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
-  base: '/my-gym/',
-  build: { outDir: 'dist', sourcemap: false },
+  base: '/',
+  build: { outDir: 'dist', sourcemap: false, assetsDir: '.' },
 })

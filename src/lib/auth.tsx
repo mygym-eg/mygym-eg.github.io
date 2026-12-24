@@ -169,7 +169,7 @@ export async function signInWithPassword(email: string, password: string) {
 export async function signInWithMagicLink(email: string) {
   return supabase.auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: `${window.location.origin}/my-gym/` },
+    options: { emailRedirectTo: `${window.location.origin}/` },
   })
 }
 
@@ -180,7 +180,7 @@ export async function signUpWithInvite(args: {
     email: args.email,
     password: args.password,
     options: {
-      emailRedirectTo: `${window.location.origin}/my-gym/`,
+      emailRedirectTo: `${window.location.origin}/`,
       data: { full_name: args.fullName, invite_code: args.inviteCode, language: args.language },
     },
   })
@@ -188,7 +188,7 @@ export async function signUpWithInvite(args: {
 
 export async function sendReset(email: string) {
   return supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${window.location.origin}/my-gym/#/reset-password`,
+    redirectTo: `${window.location.origin}/#/reset-password`,
   })
 }
 

@@ -156,7 +156,7 @@ export function AdminInvitations() {
     setNote(''); toast('ok', t('common.saved')); load()
   }
 
-  const link = (code: string) => `${window.location.origin}/my-gym/#/register?invite=${code}`
+  const link = (code: string) => `${window.location.origin}/#/register?invite=${code}`
 
   const revoke = async (id: string) => {
     const { error } = await supabase.rpc('admin_revoke_invitation', { p_id: id })
