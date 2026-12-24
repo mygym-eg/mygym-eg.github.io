@@ -90,7 +90,7 @@ export function AdminMembers() {
       <Card className="overflow-hidden">
         {rows.length === 0 ? <div className="p-6"><EmptyState title={t('admin.members.empty')} /></div> : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] text-sm">
+            <table className="admin-table w-full text-sm sm:min-w-[680px]">
               <thead className="border-b border-white/[0.08] text-[11px] uppercase tracking-[0.14em] text-chrome-faint">
                 <tr>
                   <th className="px-4 py-3 text-start">{t('common.name')}</th>
@@ -104,13 +104,13 @@ export function AdminMembers() {
               <tbody className="divide-y divide-white/5">
                 {rows.map((p) => (
                   <tr key={p.id} className="text-chrome-muted">
-                    <td className="px-4 py-3 text-chrome">{p.full_name || '—'}</td>
-                    <td className="px-4 py-3 text-xs">{p.email}</td>
-                    <td className="px-4 py-3"><Badge tone={p.role === 'admin' ? 'good' : 'default'}>{p.role}</Badge></td>
-                    <td className="px-4 py-3">
+                    <td data-label={t('common.name')} className="px-4 py-3 text-chrome">{p.full_name || '—'}</td>
+                    <td data-label={t('common.email')} className="px-4 py-3 text-xs">{p.email}</td>
+                    <td data-label={t('admin.members.role')} className="px-4 py-3"><Badge tone={p.role === 'admin' ? 'good' : 'default'}>{p.role}</Badge></td>
+                    <td data-label={t('common.status')} className="px-4 py-3">
                       <Badge tone={p.status === 'active' ? 'good' : p.status === 'suspended' ? 'warn' : 'bad'}>{p.status}</Badge>
                     </td>
-                    <td className="px-4 py-3 text-xs">{new Date(p.created_at).toLocaleDateString()}</td>
+                    <td data-label={t('admin.members.joined')} className="px-4 py-3 text-xs">{new Date(p.created_at).toLocaleDateString()}</td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-1.5">
                         {p.role !== 'admin' && (p.status === 'active'
@@ -188,7 +188,7 @@ export function AdminInvitations() {
       <Card className="overflow-hidden">
         {rows.length === 0 ? <div className="p-6"><EmptyState title={t('admin.invitations.empty')} icon={<Ticket className="h-5 w-5" />} /></div> : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-sm">
+            <table className="admin-table w-full text-sm sm:min-w-[640px]">
               <thead className="border-b border-white/[0.08] text-[11px] uppercase tracking-[0.14em] text-chrome-faint">
                 <tr>
                   <th className="px-4 py-3 text-start">{t('admin.invitations.link')}</th>
@@ -203,12 +203,12 @@ export function AdminInvitations() {
                   const dead = expired || Boolean(r.revoked_at)
                   return (
                     <tr key={r.id} className={dead ? 'opacity-50' : ''}>
-                      <td className="px-4 py-3">
+                      <td data-label={t('admin.invitations.link')} className="px-4 py-3">
                         <div className="font-mono text-xs text-chrome">{r.code}</div>
                         <div className="text-[10px] text-chrome-faint">{r.note || '—'}</div>
                       </td>
-                      <td className="px-4 py-3 text-xs">{r.use_count}{r.max_uses ? ` / ${r.max_uses}` : ''}</td>
-                      <td className="px-4 py-3 text-xs">{new Date(r.expires_at).toLocaleDateString()}</td>
+                      <td data-label={t('admin.invitations.uses')} className="px-4 py-3 text-xs">{r.use_count}{r.max_uses ? ` / ${r.max_uses}` : ''}</td>
+                      <td data-label={t('admin.invitations.expires')} className="px-4 py-3 text-xs">{new Date(r.expires_at).toLocaleDateString()}</td>
                       <td className="px-4 py-3">
                         <div className="flex justify-end gap-1.5">
                           <button onClick={async () => { await navigator.clipboard.writeText(link(r.code)); toast('ok', t('admin.invitations.copied')) }}
@@ -257,7 +257,7 @@ export function AdminAudit() {
       <Card className="overflow-hidden">
         {rows.length === 0 ? <div className="p-6"><EmptyState title={t('admin.audit.empty')} icon={<ScrollText className="h-5 w-5" />} /></div> : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-sm">
+            <table className="admin-table w-full text-sm sm:min-w-[640px]">
               <thead className="border-b border-white/[0.08] text-[11px] uppercase tracking-[0.14em] text-chrome-faint">
                 <tr>
                   <th className="px-4 py-3 text-start">{t('common.date')}</th>
@@ -269,10 +269,10 @@ export function AdminAudit() {
               <tbody className="divide-y divide-white/5">
                 {rows.map((r) => (
                   <tr key={r.id}>
-                    <td className="whitespace-nowrap px-4 py-3 text-xs text-chrome-faint">{new Date(r.created_at).toLocaleString()}</td>
-                    <td className="px-4 py-3 text-xs text-chrome-muted">{r.profiles?.full_name || r.profiles?.email || r.actor_role || '—'}</td>
-                    <td className="px-4 py-3 font-mono text-[11px] text-neon/90">{r.action}</td>
-                    <td className="px-4 py-3 text-xs text-chrome-muted">{r.entity_type}{r.entity_id ? ` · ${r.entity_id.slice(0, 8)}` : ''}</td>
+                    <td data-label={t('common.date')} className="px-4 py-3 text-xs text-chrome-faint sm:whitespace-nowrap">{new Date(r.created_at).toLocaleString()}</td>
+                    <td data-label={t('admin.audit.actor')} className="px-4 py-3 text-xs text-chrome-muted">{r.profiles?.full_name || r.profiles?.email || r.actor_role || '—'}</td>
+                    <td data-label={t('admin.audit.action')} className="break-all px-4 py-3 font-mono text-[11px] text-neon/90">{r.action}</td>
+                    <td data-label={t('admin.audit.entity')} className="px-4 py-3 text-xs text-chrome-muted">{r.entity_type}{r.entity_id ? ` · ${r.entity_id.slice(0, 8)}` : ''}</td>
                   </tr>
                 ))}
               </tbody>
