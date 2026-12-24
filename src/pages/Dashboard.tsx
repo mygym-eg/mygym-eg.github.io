@@ -110,7 +110,7 @@ export default function Dashboard() {
           <div className="grid gap-4 stagger sm:grid-cols-2 lg:grid-cols-4">
             <Stat label={t('dash.week.sessions')} value={week.sessions} icon={<Flame className="h-4 w-4" />} />
             <Stat label={t('dash.total')} value={totalWorkouts} icon={<Dumbbell className="h-4 w-4" />} />
-            <Stat label={t('dash.points')} value={points} icon={<Trophy className="h-4 w-4" />} />
+            <Stat label={t('dash.points')} value={points} icon={<Trophy className="h-4 w-4" />} tone="gold" />
             <Stat label={t('dash.week.volume')} value={`${week.volume.toLocaleString()} kg`} icon={<Activity className="h-4 w-4" />} />
           </div>
 

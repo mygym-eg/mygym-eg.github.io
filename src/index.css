@@ -3,8 +3,10 @@
 @tailwind utilities;
 
 :root {
-  --neon: #3DFF9E;
-  --ink: #050608;
+  --neon: #25E6A0;
+  --gold: #D6B875;
+  --ink: #080B0A;
+  --charcoal: #111715;
 }
 
 * { -webkit-tap-highlight-color: transparent; }
@@ -12,19 +14,19 @@
 html, body, #root { min-height: 100%; }
 
 body {
-  background-color: #050608;
+  background-color: #080B0A;
   color: #F2F5F4;
   font-family: 'Inter', 'Tajawal', system-ui, sans-serif;
   background-image:
-    radial-gradient(900px 520px at 82% -8%, rgba(61,255,158,0.13), transparent 62%),
-    radial-gradient(760px 520px at 6% 4%, rgba(24,88,140,0.18), transparent 60%),
-    radial-gradient(600px 400px at 50% 108%, rgba(61,255,158,0.06), transparent 60%);
+    radial-gradient(900px 520px at 82% -8%, rgba(37,230,160,0.12), transparent 62%),
+    radial-gradient(760px 520px at 6% 4%, rgba(24,88,140,0.16), transparent 60%),
+    radial-gradient(600px 420px at 50% 108%, rgba(214,184,117,0.05), transparent 62%);
   background-attachment: fixed;
 }
 
 [dir="rtl"] body { font-family: 'Tajawal', 'Inter', system-ui, sans-serif; }
 
-::selection { background: rgba(61,255,158,0.25); }
+::selection { background: rgba(37,230,160,0.25); }
 
 @layer components {
   .glass {
@@ -36,10 +38,10 @@ body {
     box-shadow: 0 1px 0 0 rgba(255,255,255,0.05) inset, 0 24px 60px -40px rgba(0,0,0,0.95);
   }
   .glass-hover { transition: transform .35s cubic-bezier(.2,.8,.2,1), border-color .35s, box-shadow .35s; }
-  .glass-hover:hover { transform: translateY(-3px); border-color: rgba(61,255,158,0.28); box-shadow: 0 0 0 1px rgba(61,255,158,0.12), 0 30px 70px -40px rgba(61,255,158,0.35); }
+  .glass-hover:hover { transform: translateY(-3px); border-color: rgba(37,230,160,0.28); box-shadow: 0 0 0 1px rgba(37,230,160,0.12), 0 30px 70px -40px rgba(37,230,160,0.32); }
 
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed; }
-  .btn-primary { @apply btn text-ink-950; background: linear-gradient(135deg,#7CFFC0,#3DFF9E 55%,#19D07A); box-shadow: 0 10px 30px -12px rgba(61,255,158,0.65); }
+  .btn-primary { @apply btn text-ink-950; background: linear-gradient(135deg,#8CF7CE,#25E6A0 55%,#14C487); box-shadow: 0 10px 30px -12px rgba(37,230,160,0.6); }
   .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
   .btn-ghost { @apply btn border border-white/[0.12] text-chrome hover:border-neon/40 hover:text-white; background: rgba(255,255,255,0.03); }
   .btn-danger { @apply btn border border-red-400/30 text-red-300 hover:bg-red-500/10; }
@@ -53,7 +55,10 @@ body {
 
   .card-pad { @apply p-5 sm:p-6; }
   .kicker { @apply text-[11px] uppercase tracking-[0.28em] text-neon/80; }
-  .neon-text { background: linear-gradient(120deg,#CFFFE7,#3DFF9E 55%,#18C877); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .neon-text { background: linear-gradient(120deg,#CFFFE7,#25E6A0 55%,#14C487); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .gold-text { background: linear-gradient(120deg,#F4E3B8,#D6B875 55%,#B99A5B); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .gold-chip { @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px]; border-color: rgba(214,184,117,0.32); background: rgba(214,184,117,0.10); color: #D6B875; }
+  .glass-gold { border-color: rgba(214,184,117,0.20); box-shadow: 0 1px 0 0 rgba(214,184,117,0.10) inset, 0 24px 60px -40px rgba(214,184,117,0.25); }
   .hairline { border-color: rgba(255,255,255,0.07); }
 }
 

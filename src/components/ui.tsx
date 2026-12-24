@@ -30,16 +30,19 @@ export function Card({ children, className = '', hover = false }: { children: Re
   return <div className={`glass ${hover ? 'glass-hover' : ''} ${className}`}>{children}</div>
 }
 
-export function Stat({ label, value, sub, icon }: { label: string; value: ReactNode; sub?: string; icon?: ReactNode }) {
+export function Stat({ label, value, sub, icon, tone = 'emerald' }: { label: string; value: ReactNode; sub?: string; icon?: ReactNode; tone?: 'emerald' | 'gold' }) {
+  const gold = tone === 'gold'
   return (
-    <Card className="card-pad" hover>
+    <Card className={`card-pad ${gold ? 'glass-gold' : ''}`} hover>
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="text-[11px] uppercase tracking-[0.18em] text-chrome-faint">{label}</div>
-          <div className="mt-2 font-display text-2xl font-600 text-chrome">{value}</div>
+          <div className={`mt-2 font-display text-2xl font-600 ${gold ? 'gold-text' : 'text-chrome'}`}>{value}</div>
           {sub && <div className="mt-1 text-xs text-chrome-muted">{sub}</div>}
         </div>
-        {icon && <div className="rounded-xl border border-neon/20 bg-neon/10 p-2 text-neon">{icon}</div>}
+        {icon && (
+          <div className={`rounded-xl border p-2 ${gold ? 'border-gold/30 bg-gold/10 text-gold' : 'border-neon/20 bg-neon/10 text-neon'}`}>{icon}</div>
+        )}
       </div>
     </Card>
   )
@@ -64,12 +67,13 @@ export function Spinner({ label }: { label?: string }) {
   )
 }
 
-export function Badge({ children, tone = 'default' }: { children: ReactNode; tone?: 'default' | 'good' | 'warn' | 'bad' }) {
+export function Badge({ children, tone = 'default' }: { children: ReactNode; tone?: 'default' | 'good' | 'warn' | 'bad' | 'gold' }) {
   const tones = {
     default: 'border-white/[0.12] text-chrome-muted',
     good: 'border-neon/30 text-neon bg-neon/10',
     warn: 'border-amber-400/30 text-amber-300 bg-amber-400/10',
     bad: 'border-red-400/30 text-red-300 bg-red-400/10',
+    gold: 'border-gold/30 text-gold bg-gold/10',
   }
   return <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] ${tones[tone]}`}>{children}</span>
 }

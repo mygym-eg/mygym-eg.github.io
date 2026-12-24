@@ -1,18 +1,18 @@
 export function LogoMark({ size = 40, glow = true }: { size?: number; glow?: boolean }) {
   return (
     <svg viewBox="0 0 48 48" width={size} height={size} fill="none" aria-hidden="true"
-      style={glow ? { filter: 'drop-shadow(0 0 12px rgba(61,255,158,0.35))' } : undefined}>
+      style={glow ? { filter: 'drop-shadow(0 0 12px rgba(37,230,160,0.32))' } : undefined}>
       <defs>
         <linearGradient id="mg-logo" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#D9FFEC" />
-          <stop offset="0.5" stopColor="#3DFF9E" />
-          <stop offset="1" stopColor="#12A463" />
+          <stop offset="0" stopColor="#DFFBEE" />
+          <stop offset="0.5" stopColor="#25E6A0" />
+          <stop offset="1" stopColor="#14C487" />
         </linearGradient>
       </defs>
       <path d="M24 2.6 43.2 13.3v21.4L24 45.4 4.8 34.7V13.3z" stroke="url(#mg-logo)" strokeWidth="1.4" opacity="0.5" />
       <path d="M13.5 32.5V17l10.5 8.2L34.5 17v15.5" stroke="url(#mg-logo)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M24 25.2V32.5" stroke="url(#mg-logo)" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="24" cy="11.4" r="1.9" fill="#3DFF9E" />
+      <circle cx="24" cy="11.4" r="1.9" fill="#D6B875" />
     </svg>
   )
 }

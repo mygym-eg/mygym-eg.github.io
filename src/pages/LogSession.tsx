@@ -164,8 +164,8 @@ export default function LogSession() {
           </div>
 
           {summary.prs.length > 0 && (
-            <div className="mt-4 rounded-xl border border-neon/25 bg-neon/10 p-3">
-              <div className="flex items-center gap-2 text-xs text-neon"><Trophy className="h-4 w-4" /> {t('wk.summary.prs')}</div>
+            <div className="mt-4 rounded-xl border border-gold/30 bg-gold/10 p-3">
+              <div className="flex items-center gap-2 text-xs text-gold"><Trophy className="h-4 w-4" /> {t('wk.summary.prs')}</div>
               <ul className="mt-1.5 space-y-1 text-[13px] text-chrome">
                 {summary.prs.map((p) => <li key={p.exercise}>{p.exercise} — {p.weight} kg</li>)}
               </ul>
