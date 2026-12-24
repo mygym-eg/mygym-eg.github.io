@@ -3,6 +3,7 @@ import { Search, Plus, X, Youtube, Trash2, Pencil, Lock, Heart, Dumbbell, Info }
 import { Card, Button, Input, Field, Spinner, EmptyState, Badge, useToast } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import { useI18n } from '../lib/i18n'
+import { equipmentText, muscleText } from '../lib/labels'
 import {
   listExercises, getExercise, listCategories, listFavoriteIds, toggleFavorite,
   saveExercise, deleteExercise,
@@ -16,7 +17,7 @@ const EQUIPMENT = [
 ]
 const DIFFICULTIES = ['beginner', 'intermediate', 'advanced']
 
-const pretty = (slug?: string | null) => (slug ? slug.replace(/_/g, ' ') : '')
+const pretty = (slug?: string | null) => (slug ? slug.replace(/^[a-z]+\./, '').replace(/[_.]+/g, ' ') : '')
 
 export default function Exercises() {
   const { t, lang } = useI18n()
@@ -58,8 +59,8 @@ export default function Exercises() {
     return () => clearTimeout(id)
   }, [load])
 
-  const name = (e: Exercise) => (lang === 'ar' ? e.name_ar || e.name_en : e.name_en)
-  const altName = (e: Exercise) => (lang === 'ar' ? e.name_en : e.name_ar)
+  const name = (e: Exercise) => e.name_en || e.name_ar
+  const altName = (_e: Exercise) => ''
   const isAdmin = profile?.role === 'admin'
 
   const openDetail = async (e: Exercise) => {
@@ -105,7 +106,7 @@ export default function Exercises() {
 
   const catLabel = (slug: string) => {
     const c = cats.find((x) => x.slug === slug)
-    return c ? (lang === 'ar' ? c.name_ar : c.name_en) : slug
+    return c ? (lang === 'ar' ? c.name_ar : c.name_en) : slug.replace(/^[a-z]+\./, '').replace(/[_.]+/g, ' ')
   }
 
   return (
@@ -131,7 +132,7 @@ export default function Exercises() {
           </select>
           <select className="input" value={equipment} onChange={(e) => setEquipment(e.target.value)}>
             <option value="all">{t('ex.equipment')}: {t('ex.all')}</option>
-            {EQUIPMENT.map((m) => <option key={m} value={m}>{pretty(m)}</option>)}
+            {EQUIPMENT.map((m) => <option key={m} value={m}>{equipmentText(m, lang)}</option>)}
           </select>
           <select className="input" value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
             <option value="all">{t('ex.difficulty')}: {t('ex.all')}</option>
@@ -165,13 +166,13 @@ export default function Exercises() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <h3 className="truncate font-display text-sm font-600 text-chrome">{name(e)}</h3>
-                      <p className="truncate text-[11px] text-chrome-faint">{altName(e)}</p>
+                      
                     </div>
                     {!e.is_shared && <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-chrome-faint" />}
                   </div>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {e.dataset_category && <Badge>{catLabel(e.muscle_group)}</Badge>}
-                    {e.equipment_slug && <Badge>{pretty(e.equipment_slug)}</Badge>}
+                    {e.equipment_slug && <Badge>{equipmentText(e.equipment_slug, lang)}</Badge>}
                     {e.difficulty && <Badge tone="good">{e.difficulty}</Badge>}
                   </div>
                 </div>
@@ -189,7 +190,7 @@ export default function Exercises() {
 
       {open && (
         <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-6" onClick={() => setOpen(null)}>
-          <div className="glass max-h-[90vh] w-full max-w-lg overflow-y-auto sm:p-0" onClick={(ev) => ev.stopPropagation()}>
+          <div className="glass sheet-panel max-h-[90vh] w-full max-w-lg overflow-y-auto sm:p-0" onClick={(ev) => ev.stopPropagation()}>
             {open.image_url && (
               <img src={open.image_url} alt={name(open)} className="aspect-square w-full bg-white/[0.03] object-contain sm:max-h-72" />
             )}
@@ -197,10 +198,10 @@ export default function Exercises() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="font-display text-lg font-700 text-chrome">{name(open)}</h2>
-                  <p className="text-xs text-chrome-faint">{altName(open)}</p>
+                  
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     <Badge>{catLabel(open.muscle_group)}</Badge>
-                    {open.equipment_slug && <Badge>{pretty(open.equipment_slug)}</Badge>}
+                    {open.equipment_slug && <Badge>{equipmentText(open.equipment_slug, lang, true)}</Badge>}
                     {open.difficulty && <Badge tone="good">{open.difficulty}</Badge>}
                     <Badge tone={open.is_shared ? 'default' : 'warn'}>{open.is_shared ? t('ex.shared') : t('ex.private')}</Badge>
                   </div>
@@ -215,13 +216,13 @@ export default function Exercises() {
                 {!!(open.primary_muscles?.length) && (
                   <section>
                     <h3 className="text-[11px] uppercase tracking-[0.18em] text-chrome-faint">{t('ex.primary')}</h3>
-                    <p className="mt-1 text-chrome-muted">{open.primary_muscles!.map(pretty).join(' · ')}</p>
+                    <p className="mt-1 text-chrome-muted">{open.primary_muscles!.map((m) => muscleText(m, lang, true)).join(' · ')}</p>
                   </section>
                 )}
                 {!!(open.secondary_muscles?.length) && (
                   <section>
                     <h3 className="text-[11px] uppercase tracking-[0.18em] text-chrome-faint">{t('ex.secondary')}</h3>
-                    <p className="mt-1 text-chrome-muted">{open.secondary_muscles!.map(pretty).join(' · ')}</p>
+                    <p className="mt-1 text-chrome-muted">{open.secondary_muscles!.map((m) => muscleText(m, lang, true)).join(' · ')}</p>
                   </section>
                 )}
                 {(() => {
@@ -296,7 +297,7 @@ export default function Exercises() {
               </Field>
               <Field label={t('ex.equipment')}>
                 <select className="input" value={editing.equipment_slug ?? editing.equipment ?? 'barbell'} onChange={(e) => setEditing({ ...editing, equipment: e.target.value, equipment_slug: e.target.value })}>
-                  {EQUIPMENT.map((m) => <option key={m} value={m}>{pretty(m)}</option>)}
+                  {EQUIPMENT.map((m) => <option key={m} value={m}>{equipmentText(m, lang)}</option>)}
                 </select>
               </Field>
               <Field label={t('ex.difficulty')}>
