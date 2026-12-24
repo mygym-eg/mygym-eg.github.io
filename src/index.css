@@ -94,8 +94,10 @@ body {
 /* Admin tables reflow into stacked cards on phone widths so nothing is clipped. */
 @media (max-width: 639px) {
   .admin-table thead { display: none; }
-  .admin-table, .admin-table tbody, .admin-table tr, .admin-table td { display: block; width: 100%; }
-  .admin-table tr { border: 1px solid rgba(255,255,255,0.08); border-radius: 0.9rem; padding: 0.6rem 0.85rem; margin: 0.6rem 0.75rem; background: rgba(255,255,255,0.02); }
+  .admin-table { min-width: 0 !important; }
+  .admin-table, .admin-table tbody, .admin-table tr, .admin-table td { display: block; width: auto; }
+  .admin-table tbody { padding: 0 0.75rem; }
+  .admin-table tr { border: 1px solid rgba(255,255,255,0.08); border-radius: 0.9rem; padding: 0.6rem 0.85rem; margin: 0.6rem 0; background: rgba(255,255,255,0.02); }
   .admin-table td { padding: 0.3rem 0; text-align: start; }
   .admin-table td[data-label]::before { content: attr(data-label); display: block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #929B96; margin-bottom: 2px; }
   .admin-table td > div.flex { justify-content: flex-start; }
