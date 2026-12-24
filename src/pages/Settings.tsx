@@ -93,7 +93,7 @@ export default function Settings() {
   const chooseMethod = async (m: 'totp' | 'email') => {
     if (!profile) return
     setMethod(m)
-    const { error } = await supabase.from('user_security').upsert({ user_id: profile.id, mfa_method: m }, { onConflict: 'user_id' })
+    const { error } = await supabase.rpc('set_mfa_method', { p_method: m })
     if (error) { toast('err', error.message); return }
     localStorage.setItem('mygym.mfa_method', m)
     sessionStorage.removeItem('mygym.email2fa')

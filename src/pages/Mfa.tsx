@@ -143,7 +143,7 @@ export function MfaSetupPage() {
       <button onClick={async () => {
         const { data: u } = await supabase.auth.getUser()
         if (!u.user) return
-        await supabase.from('user_security').upsert({ user_id: u.user.id, mfa_method: 'email' }, { onConflict: 'user_id' })
+        await supabase.rpc('set_mfa_method', { p_method: 'email' })
         await refresh()
         navigate('/mfa/email')
       }} className="mt-4 flex w-full items-center justify-center gap-1.5 text-xs text-chrome-muted hover:text-neon">
@@ -305,7 +305,7 @@ export function EmailOtpPage() {
       <button onClick={async () => {
         const { data: u } = await supabase.auth.getUser()
         if (!u.user) return
-        await supabase.from('user_security').upsert({ user_id: u.user.id, mfa_method: 'totp' }, { onConflict: 'user_id' })
+        await supabase.rpc('set_mfa_method', { p_method: 'totp' })
         await refresh()
         navigate('/mfa/setup')
       }} className="mt-4 w-full text-center text-[11px] text-chrome-faint hover:text-chrome">
