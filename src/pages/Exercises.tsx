@@ -224,22 +224,30 @@ export default function Exercises() {
                     <p className="mt-1 text-chrome-muted">{open.secondary_muscles!.map(pretty).join(' · ')}</p>
                   </section>
                 )}
-                {(lang === 'ar' ? open.instructions_ar : open.instructions_en) && (
-                  <section>
-                    <h3 className="text-[11px] uppercase tracking-[0.18em] text-chrome-faint">{t('ex.instructions')}</h3>
-                    <ol className="mt-1 list-decimal space-y-1 ps-4 leading-relaxed text-chrome-muted">
-                      {(lang === 'ar' ? open.instructions_ar : open.instructions_en)!.split('\n').filter(Boolean).map((step, i) => <li key={i}>{step}</li>)}
-                    </ol>
-                  </section>
-                )}
-                {(lang === 'ar' ? open.tips_ar : open.tips_en) && (
-                  <section>
-                    <h3 className="text-[11px] uppercase tracking-[0.18em] text-chrome-faint">{t('ex.tips')}</h3>
-                    <ul className="mt-1 list-disc space-y-1 ps-4 leading-relaxed text-chrome-muted">
-                      {(lang === 'ar' ? open.tips_ar : open.tips_en)!.split('\n').filter(Boolean).map((tip, i) => <li key={i}>{tip}</li>)}
-                    </ul>
-                  </section>
-                )}
+                {(() => {
+                  const steps = (lang === 'ar' ? open.instructions_ar || open.instructions_en : open.instructions_en)
+                  if (!steps) return null
+                  return (
+                    <section>
+                      <h3 className="text-[11px] uppercase tracking-[0.18em] text-chrome-faint">{t('ex.instructions')}</h3>
+                      <ol className="mt-1 list-decimal space-y-1 ps-4 leading-relaxed text-chrome-muted">
+                        {steps.split('\n').filter(Boolean).map((step, i) => <li key={i}>{step}</li>)}
+                      </ol>
+                    </section>
+                  )
+                })()}
+                {(() => {
+                  const tips = (lang === 'ar' ? open.tips_ar || open.tips_en : open.tips_en)
+                  if (!tips) return null
+                  return (
+                    <section>
+                      <h3 className="text-[11px] uppercase tracking-[0.18em] text-chrome-faint">{t('ex.tips')}</h3>
+                      <ul className="mt-1 list-disc space-y-1 ps-4 leading-relaxed text-chrome-muted">
+                        {tips.split('\n').filter(Boolean).map((tip, i) => <li key={i}>{tip}</li>)}
+                      </ul>
+                    </section>
+                  )
+                })()}
                 {(lang === 'ar' ? open.mistakes_ar : open.mistakes_en) && (
                   <section>
                     <h3 className="text-[11px] uppercase tracking-[0.18em] text-chrome-faint">{t('ex.mistakes')}</h3>
