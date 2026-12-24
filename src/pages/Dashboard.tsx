@@ -25,6 +25,7 @@ export default function Dashboard() {
   const [todayMeals, setTodayMeals] = useState({ count: 0, calories: 0 })
   const [water, setWater] = useState(0)
   const [points, setPoints] = useState(0)
+  const [streak, setStreak] = useState({ current: 0, longest: 0 })
   const [latestWeight, setLatestWeight] = useState<number | null>(null)
   const [error, setError] = useState('')
 
@@ -42,7 +43,7 @@ export default function Dashboard() {
 
       const planRes = await listPlans()
       setPlans(planRes.data)
-      const [weekRes, totalRes, recentRes, mealsRes, waterRes, pointsRes, weightRes] = await Promise.all([
+      const [weekRes, totalRes, recentRes, mealsRes, waterRes, pointsRes, weightRes, streakRes] = await Promise.all([
         supabase.from('workout_sessions').select('id,total_volume_kg')
           .eq('owner_id', profile.id).eq('status', 'completed').gte('started_at', weekStart.toISOString()),
         supabase.from('workout_sessions').select('id', { count: 'exact', head: true })
@@ -54,6 +55,7 @@ export default function Dashboard() {
         supabase.from('points_ledger').select('points').eq('user_id', profile.id),
         supabase.from('body_measurements').select('weight_kg').eq('owner_id', profile.id)
           .order('measured_at', { ascending: false }).limit(1).maybeSingle(),
+        supabase.from('member_streaks').select('current_streak,longest_streak').eq('user_id', profile.id).maybeSingle(),
       ])
 
       const firstError = weekRes.error || totalRes.error || recentRes.error || mealsRes.error || waterRes.error || pointsRes.error
@@ -72,6 +74,10 @@ export default function Dashboard() {
       })
       setWater((waterRes.data ?? []).reduce((a: number, w: any) => a + Number(w.amount_ml || 0), 0))
       setPoints((pointsRes.data ?? []).reduce((a: number, p: any) => a + Number(p.points || 0), 0))
+      setStreak({
+        current: Number((streakRes.data as any)?.current_streak ?? 0),
+        longest: Number((streakRes.data as any)?.longest_streak ?? 0),
+      })
       setLatestWeight(weightRes.data?.weight_kg ?? null)
       setLoading(false)
     })()
@@ -111,6 +117,7 @@ export default function Dashboard() {
             <Stat label={t('dash.week.sessions')} value={week.sessions} icon={<Flame className="h-4 w-4" />} />
             <Stat label={t('dash.total')} value={totalWorkouts} icon={<Dumbbell className="h-4 w-4" />} />
             <Stat label={t('dash.points')} value={points} icon={<Trophy className="h-4 w-4" />} tone="gold" />
+            <Stat label={t('dash.streak')} value={streak.current} sub={`${t('dash.streak.best')}: ${streak.longest}`} icon={<Flame className="h-4 w-4" />} tone="gold" />
             <Stat label={t('dash.week.volume')} value={`${week.volume.toLocaleString()} kg`} icon={<Activity className="h-4 w-4" />} />
           </div>
 
